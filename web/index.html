@@ -1,0 +1,3269 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>Security Indication - 用户面安全指示服务</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Inter", "Segoe UI", "PingFang SC", sans-serif;
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+      color: #1e293b;
+    }
+    .page {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 24px 20px 48px;
+    }
+
+    /* Header */
+    .header {
+      background: rgba(255,255,255,0.12);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 20px;
+      padding: 24px;
+      color: #fff;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+    }
+    .header-top { display: flex; align-items: center; gap: 16px; }
+    .logo {
+      width: 60px; height: 60px; border-radius: 16px;
+      background: linear-gradient(135deg, #00d9ff, #7b61ff);
+      display: grid; place-items: center; font-size: 32px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+    }
+    .title { font-size: 26px; font-weight: 800; letter-spacing: -0.5px; }
+    .subtitle { color: rgba(255,255,255,0.85); margin-top: 4px; font-size: 14px; }
+    .stats {
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    .stat {
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 14px;
+      padding: 14px 16px;
+      text-align: center;
+    }
+    .stat-label { font-size: 12px; opacity: 0.8; text-transform: uppercase; letter-spacing: 0.5px; }
+    .stat-value { font-size: 24px; font-weight: 800; margin-top: 4px; }
+    .stat-value.level-high { color: #ff6b6b; }
+    .stat-value.level-medium { color: #feca57; }
+    .stat-value.level-low { color: #1dd1a1; }
+
+    /* Cards */
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 24px;
+      margin-top: 18px;
+      box-shadow: 0 16px 48px rgba(0,0,0,0.1);
+    }
+    .card-title {
+      display: flex; align-items: center; gap: 10px;
+      margin: 0 0 20px; font-size: 18px; font-weight: 700;
+    }
+    .card-title .icon { font-size: 22px; }
+
+    /* Security Indication Section */
+    .security-section {
+      background: linear-gradient(135deg, #f8f9ff 0%, #f0f4ff 100%);
+      border: 2px solid #e0e7ff;
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    .security-section h3 {
+      margin: 0 0 16px;
+      font-size: 15px;
+      color: #4338ca;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .security-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+    .security-item {
+      background: #fff;
+      border: 1px solid #c7d2fe;
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .security-item label {
+      display: block;
+      font-weight: 700;
+      color: #312e81;
+      margin-bottom: 10px;
+      font-size: 13px;
+    }
+    .security-item select {
+      width: 100%;
+      padding: 12px 14px;
+      border: 2px solid #c7d2fe;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      background: #fff;
+      color: #312e81;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .security-item select:focus {
+      outline: none;
+      border-color: #6366f1;
+      box-shadow: 0 0 0 3px rgba(99,102,241,0.15);
+    }
+    .security-item .hint {
+      margin-top: 10px;
+      font-size: 11px;
+      color: #6366f1;
+      line-height: 1.5;
+    }
+    .security-item .hint code {
+      background: #e0e7ff;
+      padding: 2px 5px;
+      border-radius: 3px;
+      font-family: monospace;
+    }
+
+    /* IP Configuration */
+    .ip-section {
+      background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+      border: 2px solid #bbf7d0;
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    .ip-section h3 {
+      margin: 0 0 16px;
+      font-size: 15px;
+      color: #166534;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .ip-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+    .ip-item {
+      background: #fff;
+      border: 1px solid #86efac;
+      border-radius: 10px;
+      padding: 16px;
+      transition: all 0.25s ease;
+    }
+    #upfIpBox, #gnbIpBox {
+      cursor: pointer;
+    }
+    .ip-item label {
+      display: block;
+      font-weight: 700;
+      color: #166534;
+      margin-bottom: 10px;
+      font-size: 13px;
+    }
+    .ip-item select, .ip-item input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 2px solid #86efac;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      background: #fff;
+      transition: all 0.2s;
+    }
+    .ip-item select:focus, .ip-item input:focus {
+      outline: none;
+      border-color: #22c55e;
+      box-shadow: 0 0 0 3px rgba(34,197,94,0.15);
+    }
+    .ip-item .hint {
+      margin-top: 8px;
+      font-size: 11px;
+      color: #16a34a;
+    }
+
+    /* PSK Section */
+    .psk-section {
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+    .psk-section label {
+      display: block;
+      font-weight: 700;
+      color: #374151;
+      margin-bottom: 10px;
+      font-size: 13px;
+    }
+    .psk-section input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 2px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 14px;
+      transition: all 0.2s;
+    }
+    .psk-section input:focus {
+      outline: none;
+      border-color: #6366f1;
+      box-shadow: 0 0 0 3px rgba(99,102,241,0.1);
+    }
+    .psk-section .hint {
+      margin-top: 8px;
+      font-size: 11px;
+      color: #6b7280;
+    }
+
+    /* Buttons */
+    .actions { display: flex; gap: 12px; flex-wrap: wrap; }
+    button {
+      padding: 14px 24px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 14px;
+      transition: all 0.15s;
+      flex: 1;
+      min-width: 160px;
+    }
+    button:active { transform: scale(0.98); }
+    .btn-primary {
+      background: linear-gradient(135deg, #6366f1, #4f46e5);
+      color: #fff;
+      box-shadow: 0 8px 24px rgba(99,102,241,0.4);
+    }
+    .btn-success {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #fff;
+      box-shadow: 0 8px 24px rgba(16,185,129,0.4);
+    }
+
+    /* Status */
+    #status {
+      margin-top: 16px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 13px;
+      display: none;
+    }
+    #status.show { display: block; }
+    #status.success { background: #d1fae5; color: #065f46; }
+    #status.error { background: #fee2e2; color: #991b1b; }
+    #status.info { background: #e0e7ff; color: #3730a3; }
+
+    /* Output */
+    .output-section { margin-top: 16px; }
+    .output-section h4 {
+      margin: 0 0 8px;
+      font-size: 13px;
+      color: #6b7280;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    textarea {
+      width: 100%;
+      min-height: 100px;
+      padding: 12px;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      font-family: "JetBrains Mono", "Fira Code", monospace;
+      font-size: 12px;
+      background: #f9fafb;
+      resize: vertical;
+    }
+
+    /* Spec reference */
+    .spec-ref {
+      background: #fef3c7;
+      border: 1px solid #fcd34d;
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-top: 16px;
+      font-size: 12px;
+      color: #92400e;
+    }
+
+    @media (max-width: 640px) {
+      .header-top { flex-direction: column; align-items: flex-start; }
+      .stats { grid-template-columns: 1fr; }
+      .security-grid, .ip-grid { grid-template-columns: 1fr; }
+      .actions { flex-direction: column; }
+      button { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <!-- Header -->
+    <div class="header">
+      <div class="header-top">
+        <div class="logo">🛡️</div>
+        <div>
+          <div class="title">Security Indication</div>
+          <div class="subtitle">用户面安全指示服务 - 3GPP TS 29.244 Clause 8.2.219</div>
+        </div>
+      </div>
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-label">可用 UPF IP</div>
+          <div class="stat-value" id="statIps">-</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">安全级别</div>
+          <div class="stat-value" id="statLevel">-</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">协议规范</div>
+          <div class="stat-value" style="font-size:14px;">TS 29.244</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Form -->
+    <div class="card">
+      <div class="card-title">
+        <span class="icon">⚙️</span>
+        配置 N3/N9 安全保护
+      </div>
+
+      <!-- IP Configuration -->
+      <div class="ip-section">
+        <h3>📡 网元 IP 配置</h3>
+        
+        <!-- 接口类型选择 -->
+        <div style="margin-bottom: 16px; background: #fff; border: 2px solid #22c55e; border-radius: 10px; padding: 14px;">
+          <label style="display: block; font-weight: 700; color: #166534; margin-bottom: 10px; font-size: 13px;">🔌 接口类型</label>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px;">
+            <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; padding: 10px 16px; border: 2px solid #d1d5db; border-radius: 8px;" id="interfaceN2Label">
+              <input type="radio" name="interfaceType" value="n2" onchange="switchInterfaceType()">
+              <span style="font-weight: 600; color: #6b7280;">N2: gNB ↔ AMF</span>
+            </label>
+            <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; padding: 10px 16px; border: 2px solid #86efac; border-radius: 8px; background: #f0fdf4;" id="interfaceN3Label">
+              <input type="radio" name="interfaceType" value="n3" checked onchange="switchInterfaceType()">
+              <span style="font-weight: 600; color: #166534;">N3: gNB ↔ UPF</span>
+            </label>
+            <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; padding: 10px 16px; border: 2px solid #d1d5db; border-radius: 8px;" id="interfaceN4Label">
+              <input type="radio" name="interfaceType" value="n4" onchange="switchInterfaceType()">
+              <span style="font-weight: 600; color: #6b7280;">N4: SMF ↔ UPF</span>
+            </label>
+            <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; padding: 10px 16px; border: 2px solid #d1d5db; border-radius: 8px;" id="interfaceN9Label">
+              <input type="radio" name="interfaceType" value="n9" onchange="switchInterfaceType()">
+              <span style="font-weight: 600; color: #6b7280;">N9: UPF ↔ UPF</span>
+            </label>
+          </div>
+          <div id="interfaceHint" style="margin-top: 12px; padding: 10px; background: #f0fdf4; border-radius: 6px; font-size: 11px; color: #166534; line-height: 1.6;">
+            <strong>N3</strong>: 用户面数据接口，gNB 与 UPF 之间的 GTP-U 隧道 (UDP 2152)
+          </div>
+        </div>
+
+        <div class="ip-grid">
+          <div class="ip-item" id="upfIpBox">
+            <label id="localIpLabel">📶 gNB 侧 IPsec IP <span id="upfLocalTag" style="display:none; background:#3b82f6; color:#fff; padding:2px 8px; border-radius:4px; font-size:11px; margin-left:8px;">本机</span></label>
+            <select id="localIp"></select>
+            <input type="text" id="localIpInput" placeholder="输入 gNB 侧 IPsec IP" style="display:none;">
+            <div class="hint" id="upfHint">选择 gNB 侧 IPsec 端点的 IP 地址</div>
+          </div>
+          <div class="ip-item" id="gnbIpBox">
+            <label id="remoteIpLabel">🖥️ UPF 侧 IPsec IP <span id="gnbLocalTag" style="display:none; background:#10b981; color:#fff; padding:2px 8px; border-radius:4px; font-size:11px; margin-left:8px;">本机</span></label>
+            <select id="remoteIp"></select>
+            <input type="text" id="remoteIpInput" placeholder="输入 UPF 侧 IPsec IP" style="display:none;">
+            <div class="hint" id="gnbHint">选择 UPF 侧 IPsec 端点的 IP 地址</div>
+          </div>
+          <div class="ip-item">
+            <label id="portLabel">🔌 GTP-U 端口</label>
+            <input id="gtpuPort" value="2152" readonly style="background: #e5e7eb; cursor: not-allowed;">
+            <div class="hint" id="portHint">N3/N9 接口标准端口（固定值）</div>
+          </div>
+          <div class="ip-item">
+            <label>📊 接口说明</label>
+            <div style="padding: 12px; background: #f0fdf4; border-radius: 8px; font-size: 12px; color: #166534; line-height: 1.8;">
+              <strong>N2</strong>: gNB ↔ AMF (控制面, NGAP)<br>
+              <strong>N3</strong>: gNB ↔ UPF (用户面, GTP-U, UDP 2152)<br>
+              <strong>N4</strong>: SMF ↔ UPF (控制面, PFCP, UDP 8805)<br>
+              <strong>N9</strong>: UPF ↔ UPF (用户面, UPF 间互联)
+            </div>
+          </div>
+        </div>
+
+        <!-- 保护子网配置 (Traffic Selectors) -->
+        <div style="margin-top: 16px; background: #fff; border: 2px solid #f59e0b; border-radius: 10px; padding: 14px;">
+          <label style="display: block; font-weight: 700; color: #92400e; margin-bottom: 10px; font-size: 13px;">🛡️ 保护子网 (Traffic Selectors) <span style="font-weight: normal; color: #b45309; font-size: 11px;">— 定义哪些子网的流量经过 IPsec 隧道</span></label>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 8px;">
+            <div>
+              <label style="display: block; font-size: 11px; color: #92400e; margin-bottom: 4px; font-weight: 600;" id="leftSubnetLabel">本地保护子网 (leftsubnet)</label>
+              <input type="text" id="leftSubnet" placeholder="留空则默认为本机IP/32" style="width: 100%; padding: 9px 10px; border: 2px solid #fbbf24; border-radius: 6px; font-size: 13px; box-sizing: border-box;">
+            </div>
+            <div>
+              <label style="display: block; font-size: 11px; color: #92400e; margin-bottom: 4px; font-weight: 600;" id="rightSubnetLabel">对端保护子网 (rightsubnet)</label>
+              <input type="text" id="rightSubnet" placeholder="留空则默认为对端IP/32" style="width: 100%; padding: 9px 10px; border: 2px solid #fbbf24; border-radius: 6px; font-size: 13px; box-sizing: border-box;">
+            </div>
+          </div>
+          <div style="font-size: 11px; color: #92400e; line-height: 1.6;">
+            💡 示例: <code>192.168.50.0/24</code> 表示该子网所有流量走 IPsec。留空默认只保护 IPsec 端点 IP 本身 (/32)。多子网用逗号分隔。
+          </div>
+        </div>
+      </div>
+
+      <!-- Security Indication + IPsec 融合配置 -->
+      <div class="security-section" style="background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%); border: 2px solid #0ea5e9;">
+        <h3 style="color: #0369a1; margin-bottom: 20px;">🔐 Security Indication 安全配置 <span style="font-size: 12px; font-weight: normal; color: #64748b;">(3GPP TS 29.244)</span></h3>
+        
+        <!-- 第一行: 安全需求选择 -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px;">
+          <div style="background: #fff; border: 2px solid #38bdf8; border-radius: 12px; padding: 16px;">
+            <label style="display: block; font-weight: 700; color: #0369a1; margin-bottom: 10px; font-size: 14px;">
+              🛡️ Integrity Protection (完整性保护)
+            </label>
+            <select id="integrity" onchange="updateSecurityConfig()" style="width: 100%; padding: 12px; border: 2px solid #7dd3fc; border-radius: 8px; font-size: 14px; font-weight: 600; background: #f0f9ff;">
+              <option value="required">01 - required (必需)</option>
+              <option value="preferred">10 - preferred (首选)</option>
+              <option value="not-needed">00 - not needed (不需要)</option>
+            </select>
+            <div style="margin-top: 8px; font-size: 11px; color: #0369a1;">
+              防止数据被篡改 → 使用 <strong>AH</strong> 或 <strong>ESP</strong>
+            </div>
+          </div>
+          <div style="background: #fff; border: 2px solid #38bdf8; border-radius: 12px; padding: 16px;">
+            <label style="display: block; font-weight: 700; color: #0369a1; margin-bottom: 10px; font-size: 14px;">
+              🔒 Confidentiality Protection (机密性保护)
+            </label>
+            <select id="confidentiality" onchange="updateSecurityConfig()" style="width: 100%; padding: 12px; border: 2px solid #7dd3fc; border-radius: 8px; font-size: 14px; font-weight: 600; background: #f0f9ff;">
+              <option value="required">01 - required (必需)</option>
+              <option value="preferred">10 - preferred (首选)</option>
+              <option value="not-needed">00 - not needed (不需要)</option>
+            </select>
+            <div style="margin-top: 8px; font-size: 11px; color: #0369a1;">
+              防止数据被窃听 → 必须使用 <strong>ESP</strong> 加密
+            </div>
+          </div>
+        </div>
+
+        <!-- 推荐配置显示 -->
+        <div id="recommendedConfig" style="background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%); border: 2px solid #22c55e; border-radius: 12px; padding: 16px; margin-bottom: 20px;">
+          <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">
+            <span style="font-size: 24px;" id="configIcon">✅</span>
+            <div>
+              <div style="font-weight: 700; color: #166534; font-size: 15px;" id="configTitle">推荐配置: ESP (加密+完整性)</div>
+              <div style="font-size: 12px; color: #15803d;" id="configDesc">同时满足机密性和完整性保护需求</div>
+            </div>
+          </div>
+          <div id="configDetails" style="background: #fff; border-radius: 8px; padding: 12px; font-size: 12px; color: #166534;">
+            <strong>IPsec 配置:</strong> 协议=ESP, 模式=隧道, 加密=AES-256, 完整性=SHA-256
+          </div>
+        </div>
+
+        <!-- 第二行: IPsec 详细配置 (可折叠) -->
+        <details style="background: #fff; border: 1px solid #bae6fd; border-radius: 12px; padding: 4px;">
+          <summary style="padding: 12px 16px; cursor: pointer; font-weight: 700; color: #0369a1; font-size: 14px; list-style: none; display: flex; align-items: center; gap: 8px;">
+            <span style="transition: transform 0.2s;">▶</span> 📦 IPsec 高级配置 (点击展开)
+          </summary>
+          <div style="padding: 16px; border-top: 1px solid #e0f2fe;">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+              <!-- 安全协议 -->
+              <div style="background: #fdf4ff; border: 1px solid #e879f9; border-radius: 10px; padding: 14px;">
+                <label style="display: block; font-weight: 600; color: #86198f; margin-bottom: 8px; font-size: 13px;">安全协议</label>
+                <select id="protocol" onchange="updateProtocolHint()" style="width: 100%; padding: 10px; border: 1px solid #f0abfc; border-radius: 6px; font-size: 13px;">
+                  <option value="esp">ESP - 加密 + 完整性</option>
+                  <option value="ah">AH - 仅完整性 (不加密)</option>
+                  <option value="ah+esp">AH+ESP - 联合封装</option>
+                </select>
+                <div class="hint" id="protocolHint" style="margin-top: 6px; font-size: 11px; color: #a21caf;"></div>
+              </div>
+              <!-- 封装模式 -->
+              <div style="background: #fdf4ff; border: 1px solid #e879f9; border-radius: 10px; padding: 14px;">
+                <label style="display: block; font-weight: 600; color: #86198f; margin-bottom: 8px; font-size: 13px;">封装模式</label>
+                <select id="encapMode" onchange="updateEncapHint()" style="width: 100%; padding: 10px; border: 1px solid #f0abfc; border-radius: 6px; font-size: 13px;">
+                  <option value="tunnel">隧道模式 (Tunnel)</option>
+                  <option value="transport">传输模式 (Transport)</option>
+                </select>
+                <div class="hint" id="encapHint" style="margin-top: 6px; font-size: 11px; color: #a21caf;"></div>
+              </div>
+              <!-- ESP 算法 -->
+              <div style="background: #fdf4ff; border: 1px solid #e879f9; border-radius: 10px; padding: 14px;" id="espAlgoBox">
+                <label style="display: block; font-weight: 600; color: #86198f; margin-bottom: 8px; font-size: 13px;">ESP 算法</label>
+                <select id="esp" style="width: 100%; padding: 10px; border: 1px solid #f0abfc; border-radius: 6px; font-size: 13px;">
+                  <option value="aes256-sha256">AES-256 + SHA-256 (推荐)</option>
+                  <option value="aes256-sha384">AES-256 + SHA-384</option>
+                  <option value="aes256-sha512">AES-256 + SHA-512</option>
+                  <option value="aes128-sha256">AES-128 + SHA-256</option>
+                  <option value="aes256gcm16">AES-256-GCM (AEAD)</option>
+                  <option value="aes128gcm16">AES-128-GCM (AEAD)</option>
+                </select>
+              </div>
+              <!-- AH 算法 -->
+              <div style="background: #fdf4ff; border: 1px solid #e879f9; border-radius: 10px; padding: 14px;" id="ahAlgoBox">
+                <label style="display: block; font-weight: 600; color: #86198f; margin-bottom: 8px; font-size: 13px;">AH 算法</label>
+                <select id="ah" style="width: 100%; padding: 10px; border: 1px solid #f0abfc; border-radius: 6px; font-size: 13px;">
+                  <option value="sha256">SHA-256 (推荐)</option>
+                  <option value="sha384">SHA-384</option>
+                  <option value="sha512">SHA-512</option>
+                  <option value="sha1">SHA-1 (兼容)</option>
+                </select>
+              </div>
+            </div>
+            <!-- 协议说明 -->
+            <div style="background: #fef3c7; border-radius: 8px; padding: 12px; margin-top: 12px; font-size: 11px; color: #92400e; line-height: 1.5;">
+              <strong>📖 协议说明:</strong>
+              <strong>ESP(50)</strong>=加密+完整性 | <strong>AH(51)</strong>=仅完整性 | <strong>隧道模式</strong>=保护整个IP包 | <strong>传输模式</strong>=仅保护载荷
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <!-- Authentication Method Selection -->
+      <div class="auth-section" style="margin-bottom: 20px;">
+        <label style="display: block; font-weight: 700; color: #374151; margin-bottom: 8px; font-size: 14px;">🔐 IKE 认证方式 <span style="font-weight: normal; color: #6b7280; font-size: 12px;">(用于验证通信双方身份)</span></label>
+        <div style="font-size: 11px; color: #6b7280; margin-bottom: 12px; padding: 8px 12px; background: #f9fafb; border-radius: 6px;">
+          💡 无论选择 AH 还是 ESP 协议，都需要先通过 IKE 认证建立安全连接
+        </div>
+        <div style="display: flex; gap: 12px; margin-bottom: 16px; flex-wrap: wrap;">
+          <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; padding: 12px 16px; border: 2px solid #d1d5db; border-radius: 10px; transition: all 0.2s;" id="authPskLabel">
+            <input type="radio" name="authMethod" value="psk" checked onchange="toggleAuthMethod()">
+            <span style="font-weight: 600;">🔑 PSK</span>
+          </label>
+          <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; padding: 12px 16px; border: 2px solid #d1d5db; border-radius: 10px; transition: all 0.2s;" id="authCertLabel">
+            <input type="radio" name="authMethod" value="cert" onchange="toggleAuthMethod()">
+            <span style="font-weight: 600;">📜 证书</span>
+          </label>
+          <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; padding: 12px 16px; border: 2px solid #d1d5db; border-radius: 10px; transition: all 0.2s;" id="authEapLabel">
+            <input type="radio" name="authMethod" value="eap" onchange="toggleAuthMethod()">
+            <span style="font-weight: 600;">🎫 EAP</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- PSK Section -->
+      <div class="psk-section" id="pskSection">
+        <label>🔑 PSK 预共享密钥</label>
+        <div style="display: flex; gap: 8px; align-items: center;">
+          <input id="psk" type="password" placeholder="输入预共享密钥（用于 IPsec 认证）" style="flex: 1;">
+          <button type="button" onclick="generateRandomPSK()" style="padding: 10px 16px; background: linear-gradient(135deg, #8b5cf6, #6d28d9); color: #fff; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; white-space: nowrap;">
+            🎲 随机生成
+          </button>
+          <button type="button" onclick="togglePSKVisibility()" id="pskToggle" style="padding: 10px 12px; background: #f3f4f6; border: 1px solid #d1d5db; border-radius: 8px; cursor: pointer;">
+            👁️
+          </button>
+        </div>
+        <div class="hint" id="pskHint">用于 IPsec IKEv2 认证，两端需配置相同密钥。点击「随机生成」可自动生成安全密钥。</div>
+      </div>
+
+      <!-- Certificate Section -->
+      <div class="cert-section" id="certSection" style="display: none; background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); border: 2px solid #f59e0b; border-radius: 14px; padding: 20px; margin-bottom: 20px;">
+        <h3 style="margin: 0 0 16px; font-size: 15px; color: #92400e; display: flex; align-items: center; gap: 8px;">
+          📜 X.509 证书配置
+        </h3>
+        
+        <!-- 证书状态 -->
+        <div id="certStatus" style="background: #fff; border-radius: 10px; padding: 14px; margin-bottom: 16px;">
+          <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+            <span id="certStatusIcon">⚠️</span>
+            <span id="certStatusText" style="font-weight: 600; color: #92400e;">未配置证书</span>
+          </div>
+          <div id="certDetails" style="font-size: 12px; color: #78716c;"></div>
+          <!-- 下载证书按钮 - 优化版 -->
+          <div id="certDownloadBtns" style="display: none; margin-top: 16px;">
+            <div style="font-size: 13px; color: #166534; margin-bottom: 12px; font-weight: 600;">📥 下载证书包</div>
+            
+            <!-- 证书分发可视化图 -->
+            <div id="certDistributionDiagram" style="background: linear-gradient(135deg, #f0fdf4, #dcfce7); border: 1px solid #86efac; border-radius: 12px; padding: 16px; margin-bottom: 16px;">
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+                <!-- 左侧: UPF -->
+                <div style="flex: 1; min-width: 140px; text-align: center;">
+                  <div style="background: linear-gradient(135deg, #10b981, #059669); color: #fff; padding: 12px; border-radius: 10px; margin-bottom: 8px;">
+                    <div style="font-size: 24px;">🖥️</div>
+                    <div style="font-weight: 700; font-size: 14px;" id="certDiagramLeft">UPF</div>
+                  </div>
+                  <button type="button" onclick="downloadLocalCert()" style="width: 100%; padding: 10px 12px; background: #fff; color: #059669; border: 2px solid #10b981; border-radius: 8px; cursor: pointer; font-size: 11px; font-weight: 600;" id="btnDownloadLocal">
+                    ⬇️ 下载 UPF 包
+                  </button>
+                  <div style="font-size: 10px; color: #6b7280; margin-top: 4px;" id="certLocalFiles">
+                    ca.crt + upf.crt + upf.key
+                  </div>
+                </div>
+                
+                <!-- 中间: 连接线 -->
+                <div style="text-align: center; padding: 0 8px;">
+                  <div style="font-size: 20px;">🔐</div>
+                  <div style="font-size: 10px; color: #166534; font-weight: 600;">IPsec 双向认证</div>
+                  <div style="font-size: 18px; color: #22c55e;">⟷</div>
+                </div>
+                
+                <!-- 右侧: gNB/对端 -->
+                <div style="flex: 1; min-width: 140px; text-align: center;">
+                  <div style="background: linear-gradient(135deg, #3b82f6, #1d4ed8); color: #fff; padding: 12px; border-radius: 10px; margin-bottom: 8px;">
+                    <div style="font-size: 24px;" id="certDiagramRightIcon">📶</div>
+                    <div style="font-weight: 700; font-size: 14px;" id="certDiagramRight">gNB</div>
+                  </div>
+                  <button type="button" onclick="downloadRemoteCert()" style="width: 100%; padding: 10px 12px; background: #fff; color: #1d4ed8; border: 2px solid #3b82f6; border-radius: 8px; cursor: pointer; font-size: 11px; font-weight: 600;" id="btnDownloadRemote">
+                    ⬇️ 下载 gNB 包
+                  </button>
+                  <div style="font-size: 10px; color: #6b7280; margin-top: 4px;" id="certRemoteFiles">
+                    ca.crt + gnb.crt + gnb.key
+                  </div>
+                </div>
+              </div>
+              
+              <!-- 提示信息 -->
+              <div style="margin-top: 12px; padding: 10px; background: rgba(255,255,255,0.7); border-radius: 8px; font-size: 11px; color: #166534;" id="certDownloadHint">
+                💡 分别下载两个包，传输给对应设备。每端只需要自己的证书包。
+              </div>
+            </div>
+            
+            <!-- 全部备份按钮 -->
+            <div style="text-align: center;">
+              <button type="button" onclick="downloadCertBundle('all')" style="padding: 8px 20px; background: #f3f4f6; color: #6b7280; border: 1px solid #d1d5db; border-radius: 6px; cursor: pointer; font-size: 11px;">
+                📦 全部备份 (6个文件)
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 生成/上传证书按钮 -->
+        <div style="display: flex; gap: 12px; margin-bottom: 16px; flex-wrap: wrap;">
+          <button type="button" onclick="generateAllCerts()" id="btnGenerateAll" style="padding: 12px 20px; background: linear-gradient(135deg, #8b5cf6, #7c3aed); color: #fff; border: none; border-radius: 10px; cursor: pointer; font-weight: 700; flex: 1; min-width: 140px;">
+            🎁 生成双端证书
+          </button>
+          <label style="padding: 12px 20px; background: #fff; color: #92400e; border: 2px solid #f59e0b; border-radius: 10px; cursor: pointer; font-weight: 600; text-align: center; flex: 1; min-width: 140px;">
+            📤 上传证书包
+            <input type="file" id="certBundleFile" accept=".tar.gz,.tgz" style="display: none;" onchange="uploadCertBundle(this)">
+          </label>
+        </div>
+
+        <!-- 清理证书（折叠） -->
+        <details style="margin-bottom: 12px;">
+          <summary style="cursor: pointer; font-size: 12px; color: #dc2626; margin-bottom: 8px;">🧹 清理证书文件...</summary>
+          <div style="background: #fef2f2; border: 1px solid #fecaca; border-radius: 10px; padding: 16px; margin-top: 8px;">
+            <p style="font-size: 12px; color: #991b1b; margin: 0 0 12px;">
+              ⚠️ 删除所有已生成的证书文件。切换到 PSK 认证前建议执行，避免残留文件干扰。
+            </p>
+            <button type="button" onclick="cleanCertificates()" style="padding: 10px 20px; background: linear-gradient(135deg, #ef4444, #dc2626); color: #fff; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 12px;">
+              🗑️ 清理所有证书
+            </button>
+          </div>
+        </details>
+
+        <!-- 单独上传区域（折叠） -->
+        <details style="margin-bottom: 12px;">
+          <summary style="cursor: pointer; font-size: 12px; color: #92400e; margin-bottom: 8px;">📂 单独上传证书文件...</summary>
+          <div style="background: #fff; border-radius: 10px; padding: 16px; margin-top: 8px;">
+            <div style="display: grid; gap: 12px;">
+              <div>
+                <label style="display: block; font-weight: 600; color: #78716c; margin-bottom: 6px; font-size: 12px;">CA 根证书 (ca.crt)</label>
+                <input type="file" id="caCertFile" accept=".crt,.pem,.cer" style="width: 100%; padding: 8px; border: 1px dashed #d97706; border-radius: 6px; font-size: 13px;">
+              </div>
+              <div>
+                <label style="display: block; font-weight: 600; color: #78716c; margin-bottom: 6px; font-size: 12px;">本地证书 (*.crt)</label>
+                <input type="file" id="localCertFile" accept=".crt,.pem,.cer" style="width: 100%; padding: 8px; border: 1px dashed #d97706; border-radius: 6px; font-size: 13px;">
+              </div>
+              <div>
+                <label style="display: block; font-weight: 600; color: #78716c; margin-bottom: 6px; font-size: 12px;">私钥文件 (*.key)</label>
+                <input type="file" id="privateKeyFile" accept=".key,.pem" style="width: 100%; padding: 8px; border: 1px dashed #d97706; border-radius: 6px; font-size: 13px;">
+              </div>
+              <button type="button" onclick="uploadCertificates()" style="padding: 10px 16px; background: linear-gradient(135deg, #10b981, #059669); color: #fff; border: none; border-radius: 8px; cursor: pointer; font-weight: 600;">
+                📤 上传证书文件
+              </button>
+            </div>
+          </div>
+        </details>
+
+        <div class="hint" style="margin-top: 12px; font-size: 11px; color: #92400e;">
+          证书认证比 PSK 更安全，适合生产环境。点击「一键生成」可快速创建自签名证书用于测试。
+        </div>
+      </div>
+
+      <!-- EAP Section -->
+      <div class="eap-section" id="eapSection" style="display: none; background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%); border: 2px solid #3b82f6; border-radius: 14px; padding: 20px; margin-bottom: 20px;">
+        <h3 style="margin: 0 0 16px; font-size: 15px; color: #1e40af; display: flex; align-items: center; gap: 8px;">
+          🎫 EAP 认证配置
+        </h3>
+        
+        <!-- EAP 角色选择 (N9 场景关键) -->
+        <div style="margin-bottom: 16px; background: #fff; border-radius: 10px; padding: 14px; border: 1px solid #93c5fd;">
+          <label style="display: block; font-weight: 700; color: #1e40af; margin-bottom: 10px; font-size: 13px;">🎭 EAP 角色 <span style="font-weight: normal; color: #6b7280;">(N9 场景下两端都用 UPF 模式启动)</span></label>
+          <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+            <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; padding: 10px 16px; border: 2px solid #93c5fd; border-radius: 8px; background: #eff6ff;" id="eapRoleServerLabel">
+              <input type="radio" name="eapRole" value="server" checked onchange="updateEapRoleUI()">
+              <span style="font-weight: 600; color: #1e40af;">🖥️ EAP 服务器</span>
+            </label>
+            <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; padding: 10px 16px; border: 2px solid #d1d5db; border-radius: 8px;" id="eapRoleClientLabel">
+              <input type="radio" name="eapRole" value="client" onchange="updateEapRoleUI()">
+              <span style="font-weight: 600; color: #6b7280;">📱 EAP 客户端</span>
+            </label>
+          </div>
+          <div id="eapRoleHint" style="margin-top: 8px; font-size: 11px; color: #1e40af;">
+            服务器: 使用证书认证自己，验证客户端的用户名/密码
+          </div>
+        </div>
+
+        <!-- EAP 方法选择 -->
+        <div style="margin-bottom: 16px;">
+          <label style="display: block; font-weight: 600; color: #1e40af; margin-bottom: 8px; font-size: 13px;">EAP 方法</label>
+          <div style="display: flex; gap: 10px;">
+            <select id="eapMethod" onchange="toggleEapFields()" style="flex: 1; padding: 12px 14px; border: 2px solid #93c5fd; border-radius: 8px; font-size: 14px; font-weight: 500; background: #fff;">
+              <option value="eap-mschapv2">EAP-MSCHAPv2 (用户名/密码)</option>
+              <option value="eap-tls">EAP-TLS (证书)</option>
+              <option value="eap-ttls">EAP-TTLS (隧道 TLS)</option>
+              <option value="eap-peap">EAP-PEAP (受保护 EAP)</option>
+            </select>
+            <button type="button" onclick="generateEapCredentials()" style="padding: 12px 16px; background: linear-gradient(135deg, #8b5cf6, #7c3aed); color: #fff; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; white-space: nowrap;">
+              🎲 生成凭据
+            </button>
+          </div>
+        </div>
+
+        <!-- EAP 用户名密码 -->
+        <div id="eapCredentials" style="background: #fff; border-radius: 10px; padding: 16px;">
+          <div style="display: grid; gap: 12px;">
+            <div>
+              <label style="display: block; font-weight: 600; color: #1e40af; margin-bottom: 6px; font-size: 12px;">👤 EAP 用户名 (Identity)</label>
+              <input type="text" id="eapUsername" placeholder="输入 EAP 用户名" style="width: 100%; padding: 10px 12px; border: 2px solid #93c5fd; border-radius: 6px; font-size: 13px;">
+            </div>
+            <div>
+              <label style="display: block; font-weight: 600; color: #1e40af; margin-bottom: 6px; font-size: 12px;">🔒 EAP 密码</label>
+              <div style="display: flex; gap: 8px;">
+                <input type="password" id="eapPassword" placeholder="输入 EAP 密码" style="flex: 1; padding: 10px 12px; border: 2px solid #93c5fd; border-radius: 6px; font-size: 13px;">
+                <button type="button" onclick="toggleEapPasswordVisibility()" id="eapPasswordToggle" style="padding: 10px 12px; background: #f3f4f6; border: 1px solid #d1d5db; border-radius: 6px; cursor: pointer;">
+                  👁️
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- EAP-TLS 证书状态 -->
+        <div id="eapTlsNote" style="display: none; background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); border: 2px solid #f59e0b; border-radius: 10px; padding: 16px; margin-top: 12px;">
+          <div style="display: flex; align-items: flex-start; gap: 12px;">
+            <span style="font-size: 24px;">📜</span>
+            <div style="flex: 1;">
+              <div style="font-weight: 700; color: #92400e; margin-bottom: 8px;">EAP-TLS 使用证书认证</div>
+              <div style="font-size: 12px; color: #92400e; margin-bottom: 12px;">
+                EAP-TLS 将复用「证书」选项中配置的同一套证书文件，无需重复配置。
+              </div>
+              <div id="eapTlsCertStatus" style="background: #fff; border-radius: 8px; padding: 10px; font-size: 12px;">
+                <!-- 证书状态将动态填充 -->
+              </div>
+              <button type="button" onclick="switchToCertAuth()" style="margin-top: 12px; padding: 10px 16px; background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 13px;">
+                📜 切换到「证书」选项配置
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top: 12px; background: #eff6ff; border-radius: 8px; padding: 10px 12px; font-size: 11px; color: #1e40af;">
+          <strong>📖 EAP 方法对比:</strong>
+          <table style="width: 100%; margin-top: 6px; font-size: 11px; border-collapse: collapse;">
+            <tr style="border-bottom: 1px solid #bfdbfe;">
+              <td style="padding: 4px 0;"><strong>EAP-MSCHAPv2</strong></td>
+              <td>用户名+密码</td>
+              <td style="color: #16a34a;">✅ 简单</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #bfdbfe;">
+              <td style="padding: 4px 0;"><strong>EAP-TLS</strong></td>
+              <td>双向证书</td>
+              <td style="color: #2563eb;">🔒 最安全</td>
+            </tr>
+            <tr>
+              <td style="padding: 4px 0;"><strong>EAP-TTLS/PEAP</strong></td>
+              <td>服务器证书+客户端密码</td>
+              <td style="color: #ca8a04;">⚖️ 平衡</td>
+            </tr>
+          </table>
+        </div>
+      </div>
+
+      <!-- Hidden fields with defaults -->
+      <input type="hidden" id="n3Ip" value="">
+      <input type="hidden" id="n9Ip" value="">
+      <input type="hidden" id="connectionName" value="n3-security">
+      <input type="hidden" id="ike" value="aes256-sha256-modp2048">
+      <input type="hidden" id="outputDir" value="/etc/ipsec.d">
+
+      <!-- Actions - 根据模式显示不同按钮 -->
+      <div class="actions" id="actionButtons">
+        <!-- 默认模式 -->
+        <button class="btn-success" id="btnApply" onclick="applyConfig()" style="flex: 1;">🚀 应用配置并启用安全保护</button>
+      </div>
+
+      <!-- UPF 模式专用按钮 (本端) -->
+      <div class="actions" id="upfActions" style="display: none;">
+        <button class="btn-primary" onclick="startUPF()" style="background: linear-gradient(135deg, #10b981, #059669); flex: 1;" id="btnStartUPF">
+          🖥️ 应用配置并启动 UPF
+        </button>
+        <button class="btn-ghost" onclick="checkIPsecStatus()">📊 状态</button>
+        <button class="btn-ghost" onclick="runPingDirect('upf-to-gnb')" id="btnPingRemote1">📡 Ping</button>
+        <button class="btn-ghost" onclick="startCaptureVerify()" style="background: linear-gradient(135deg, #8b5cf6, #7c3aed); color: #fff;">🔍 抓包验证</button>
+        <button class="btn-danger" onclick="stopIPsec()" style="background: linear-gradient(135deg, #ef4444, #dc2626);">🛑 停止</button>
+      </div>
+
+      <!-- gNB/对端UPF 模式专用按钮 -->
+      <div class="actions" id="gnbActions" style="display: none;">
+        <button class="btn-primary" onclick="startGNB()" style="background: linear-gradient(135deg, #3b82f6, #1d4ed8); flex: 1;" id="btnStartGNB">
+          📶 应用配置并启动 gNB
+        </button>
+        <button class="btn-ghost" onclick="checkIPsecStatus()">📊 状态</button>
+        <button class="btn-ghost" onclick="runPingDirect('gnb-to-upf')" id="btnPingRemote2">📡 Ping</button>
+        <button class="btn-ghost" onclick="startCaptureVerify()" style="background: linear-gradient(135deg, #8b5cf6, #7c3aed); color: #fff;">🔍 抓包验证</button>
+        <button class="btn-danger" onclick="stopIPsec()" style="background: linear-gradient(135deg, #ef4444, #dc2626);">🛑 停止</button>
+      </div>
+
+      <!-- AMF 模式专用按钮 -->
+      <div class="actions" id="amfActions" style="display: none;">
+        <button class="btn-primary" onclick="startAMF()" style="background: linear-gradient(135deg, #8b5cf6, #7c3aed); flex: 1;" id="btnStartAMF">
+          🏢 应用配置并启动 AMF
+        </button>
+        <button class="btn-ghost" onclick="checkIPsecStatus()">📊 状态</button>
+        <button class="btn-ghost" onclick="runPingDirect('amf-to-gnb')" id="btnPingRemote3">📡 Ping</button>
+        <button class="btn-ghost" onclick="startCaptureVerify()" style="background: linear-gradient(135deg, #8b5cf6, #7c3aed); color: #fff;">🔍 抓包验证</button>
+        <button class="btn-danger" onclick="stopIPsec()" style="background: linear-gradient(135deg, #ef4444, #dc2626);">🛑 停止</button>
+      </div>
+
+      <!-- SMF 模式专用按钮 -->
+      <div class="actions" id="smfActions" style="display: none;">
+        <button class="btn-primary" onclick="startSMF()" style="background: linear-gradient(135deg, #f59e0b, #d97706); flex: 1;" id="btnStartSMF">
+          🔧 应用配置并启动 SMF
+        </button>
+        <button class="btn-ghost" onclick="checkIPsecStatus()">📊 状态</button>
+        <button class="btn-ghost" onclick="runPingDirect('smf-to-upf')" id="btnPingRemote4">📡 Ping</button>
+        <button class="btn-ghost" onclick="startCaptureVerify()" style="background: linear-gradient(135deg, #8b5cf6, #7c3aed); color: #fff;">🔍 抓包验证</button>
+        <button class="btn-danger" onclick="stopIPsec()" style="background: linear-gradient(135deg, #ef4444, #dc2626);">🛑 停止</button>
+      </div>
+
+      <div id="status"></div>
+      <div id="testStatus" style="margin-top: 12px; display: none;"></div>
+
+      <!-- 运行结果 - 仅在 UPF/gNB 模式显示 -->
+      <div class="output-section" id="outputSection" style="display: none; margin-top: 16px;">
+        <h4>运行结果</h4>
+        <textarea id="testOutput" readonly style="min-height: 200px;" placeholder="点击启动按钮查看结果..."></textarea>
+      </div>
+
+      <!-- Spec Reference -->
+      <div class="spec-ref">
+        <strong>📖 协议依据:</strong> 3GPP TS 29.244 Clause 8.2.219 - Security Indication IE 用于 PFCP 会话建立/修改请求，
+        指示用户平面完整性保护和机密性保护的需求。
+        <div style="margin-top: 8px; padding-top: 8px; border-top: 1px solid #fcd34d;">
+          <strong>📡 3GPP 接口:</strong>
+          <strong>N3</strong> = UPF ↔ gNB（用户面数据） |
+          <strong>N9</strong> = UPF ↔ UPF（UPF 间互联） |
+          <strong>N4</strong> = UPF ↔ SMF（控制面）
+        </div>
+      </div>
+    </div>
+
+    <!-- 路由配置卡片 -->
+    <div class="card">
+      <div class="card-title">
+        <span class="icon">🛣️</span>
+        路由配置管理
+      </div>
+
+      <!-- 1. IPsec 网络状态概览 -->
+      <div style="background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%); border: 2px solid #10b981; border-radius: 14px; padding: 20px; margin-bottom: 20px; max-width: 100%;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+          <h3 style="margin: 0; font-size: 15px; color: #065f46; display: flex; align-items: center; gap: 8px;">
+            📊 IPsec 网络状态
+          </h3>
+          <button type="button" onclick="refreshNetworkStatus()" style="padding: 6px 14px; background: #fff; border: 1px solid #6ee7b7; border-radius: 8px; cursor: pointer; font-size: 12px; font-weight: 600; color: #065f46;">
+            🔄 刷新
+          </button>
+        </div>
+
+        <!-- IP 转发开关 -->
+        <div style="background: #fff; border-radius: 10px; padding: 12px 14px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;">
+          <div>
+            <span style="font-weight: 600; font-size: 13px; color: #065f46;">IP 转发 (ip_forward)</span>
+            <span id="ipForwardBadge" style="margin-left: 8px; padding: 2px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; background: #fee2e2; color: #991b1b;">未知</span>
+          </div>
+          <div style="display: flex; gap: 8px;">
+            <button type="button" onclick="toggleIpForward(true)" style="padding: 5px 12px; background: #10b981; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-size: 11px; font-weight: 600;">启用</button>
+            <button type="button" onclick="toggleIpForward(false)" style="padding: 5px 12px; background: #ef4444; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-size: 11px; font-weight: 600;">关闭</button>
+          </div>
+        </div>
+
+        <!-- 隧道状态 -->
+        <div style="background: #fff; border-radius: 10px; padding: 14px; margin-bottom: 12px;">
+          <h4 style="margin: 0 0 8px; font-size: 13px; color: #065f46;">IPsec 隧道</h4>
+          <pre id="tunnelStatusPre" style="margin: 0; padding: 10px; background: #f0fdf4; border-radius: 6px; font-size: 11px; line-height: 1.5; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word; max-height: 150px; color: #374151;">点击「刷新」查看隧道状态</pre>
+        </div>
+
+        <!-- XFRM 策略 (Traffic Selectors) -->
+        <div style="background: #fff; border-radius: 10px; padding: 14px; margin-bottom: 12px;">
+          <h4 style="margin: 0 0 8px; font-size: 13px; color: #065f46;">XFRM 流量选择器</h4>
+          <div id="xfrmPoliciesContainer" style="padding: 10px; background: #f0fdf4; border-radius: 6px; font-size: 11px; color: #6b7280; max-height: 120px; overflow-y: auto;">
+            点击「刷新」查看
+          </div>
+        </div>
+
+        <!-- 本机 IP 列表 -->
+        <div style="background: #fff; border-radius: 10px; padding: 14px; margin-bottom: 12px;">
+          <h4 style="margin: 0 0 8px; font-size: 13px; color: #065f46;">本机 IP 地址</h4>
+          <div id="localIpListContainer" style="padding: 10px; background: #f0fdf4; border-radius: 6px; font-size: 12px; color: #374151; max-height: 120px; overflow-y: auto;">
+            点击「刷新」查看
+          </div>
+        </div>
+
+        <!-- 路由表 -->
+        <div style="background: #fff; border-radius: 10px; padding: 14px;">
+          <h4 style="margin: 0 0 8px; font-size: 13px; color: #065f46;">路由表</h4>
+          <pre id="routeTablePre" style="margin: 0; padding: 10px; background: #f0fdf4; border-radius: 6px; font-size: 11px; line-height: 1.5; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word; max-height: 120px; color: #374151;">点击「刷新」查看</pre>
+        </div>
+      </div>
+
+      <!-- 2. IP 地址管理 -->
+      <div style="background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); border: 2px solid #f59e0b; border-radius: 14px; padding: 20px; margin-bottom: 20px; max-width: 100%;">
+        <h3 style="margin: 0 0 16px; font-size: 15px; color: #92400e; display: flex; align-items: center; gap: 8px;">
+          🏷️ IP 地址管理
+        </h3>
+        <div style="background: #fff; border-radius: 10px; padding: 14px;">
+          <label style="display: block; font-weight: 600; color: #92400e; margin-bottom: 8px; font-size: 12px;">在网卡上创建新 IP</label>
+          <div style="display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; align-items: end;">
+            <div>
+              <label style="display: block; font-size: 11px; color: #92400e; margin-bottom: 4px;">网卡接口</label>
+              <select id="newIpInterface" style="width: 100%; padding: 9px 10px; border: 2px solid #fbbf24; border-radius: 6px; font-size: 13px;">
+                <option value="">-- 选择接口 --</option>
+              </select>
+            </div>
+            <div>
+              <label style="display: block; font-size: 11px; color: #92400e; margin-bottom: 4px;">IP 地址/掩码</label>
+              <input type="text" id="newIpAddress" placeholder="192.168.50.106/24" style="width: 100%; padding: 9px 10px; border: 2px solid #fbbf24; border-radius: 6px; font-size: 13px; box-sizing: border-box;">
+            </div>
+            <button type="button" onclick="addNewIp()" style="padding: 9px 16px; background: linear-gradient(135deg, #10b981, #059669); color: #fff; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; white-space: nowrap; font-size: 13px;">
+              ➕ 创建
+            </button>
+          </div>
+          <div style="margin-top: 8px; font-size: 11px; color: #92400e;">
+            💡 在网卡上添加 IP 后，需确保该 IP 子网已包含在上方「保护子网」配置中，流量才会走 IPsec 隧道
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. 路由验证 -->
+      <div style="background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%); border: 2px solid #3b82f6; border-radius: 14px; padding: 20px; max-width: 100%;">
+        <h3 style="margin: 0 0 16px; font-size: 15px; color: #1e40af; display: flex; align-items: center; gap: 8px;">
+          🔍 路由可达性验证
+        </h3>
+        
+        <div style="background: #fff; border-radius: 10px; padding: 14px;">
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px;">
+            <div>
+              <label style="display: block; font-weight: 600; color: #1e40af; margin-bottom: 6px; font-size: 12px;">目标 IP</label>
+              <input type="text" id="verifyTarget" placeholder="10.0.0.1" style="width: 100%; padding: 9px 10px; border: 2px solid #93c5fd; border-radius: 6px; font-size: 13px;">
+            </div>
+            <div>
+              <label style="display: block; font-weight: 600; color: #1e40af; margin-bottom: 6px; font-size: 12px;">源 IP (可选)</label>
+              <input type="text" id="verifySource" placeholder="自动选择" style="width: 100%; padding: 9px 10px; border: 2px solid #93c5fd; border-radius: 6px; font-size: 13px;">
+            </div>
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: end;">
+            <div>
+              <label style="display: block; font-weight: 600; color: #1e40af; margin-bottom: 6px; font-size: 12px;">Ping 次数</label>
+              <input type="number" id="verifyCount" value="3" min="1" max="10" style="width: 100%; padding: 9px 10px; border: 2px solid #93c5fd; border-radius: 6px; font-size: 13px;">
+            </div>
+            <button type="button" onclick="verifyRoute()" style="padding: 9px 20px; background: linear-gradient(135deg, #3b82f6, #1d4ed8); color: #fff; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; white-space: nowrap; font-size: 13px;">
+              🔍 验证
+            </button>
+          </div>
+          <div style="margin-top: 8px; font-size: 11px; color: #1e40af;">
+            💡 验证路由是否可达，会执行 ip route get 和 ping 测试
+          </div>
+        </div>
+
+        <!-- 验证结果 -->
+        <div id="routeVerifyResult" style="display: none; margin-top: 16px; background: #fff; border-radius: 10px; padding: 16px;">
+          <h4 style="margin: 0 0 12px; font-size: 13px; color: #1e40af;">验证结果</h4>
+          <pre id="routeVerifyOutput" style="margin: 0; padding: 12px; background: #f9fafb; border-radius: 6px; font-size: 11px; line-height: 1.6; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;"></pre>
+        </div>
+      </div>
+
+      <div id="routeStatus" style="margin-top: 16px; display: none;"></div>
+    </div>
+  </div>
+
+
+  </div>
+
+  <script>
+    // Load interfaces on page load
+    async function loadInterfaces() {
+      console.log('loadInterfaces called');
+      try {
+        const res = await fetch('/api/interfaces');
+        const data = await res.json();
+        console.log('interfaces data:', data);
+        const upfSel = document.getElementById('localIp');
+        const gnbSel = document.getElementById('remoteIp');
+        if (!upfSel || !gnbSel) {
+          console.error('IP select elements not found');
+          return;
+        }
+        upfSel.innerHTML = '';
+        gnbSel.innerHTML = '';
+        let ipCount = 0;
+        if (Array.isArray(data)) {
+          data.forEach(item => {
+            if (item.addresses && Array.isArray(item.addresses)) {
+              item.addresses.forEach(ip => {
+                // UPF IP 下拉框
+                const opt1 = document.createElement('option');
+                opt1.value = ip;
+                opt1.textContent = `${ip} (${item.name})`;
+                upfSel.appendChild(opt1);
+                // gNB IP 下拉框
+                const opt2 = document.createElement('option');
+                opt2.value = ip;
+                opt2.textContent = `${ip} (${item.name})`;
+                gnbSel.appendChild(opt2);
+                ipCount++;
+              });
+            }
+          });
+        }
+        console.log('IP count:', ipCount);
+        // 如果有多个 IP，默认选择不同的 IP
+        if (gnbSel.options.length > 1) {
+          gnbSel.selectedIndex = 1;
+        }
+        const statIps = document.getElementById('statIps');
+        if (statIps) statIps.textContent = ipCount;
+        updateSecurityLevel();
+      } catch (e) {
+        console.error('loadInterfaces error:', e);
+        setStatus('获取本机 IP 失败: ' + e, 'error');
+      }
+    }
+
+    // 统一的安全配置更新函数
+    function updateSecurityConfig() {
+      const integrity = document.getElementById('integrity').value;
+      const confidentiality = document.getElementById('confidentiality').value;
+      const protocolSelect = document.getElementById('protocol');
+      const configDiv = document.getElementById('recommendedConfig');
+      const configIcon = document.getElementById('configIcon');
+      const configTitle = document.getElementById('configTitle');
+      const configDesc = document.getElementById('configDesc');
+      const configDetails = document.getElementById('configDetails');
+      const espBox = document.getElementById('espAlgoBox');
+      const ahBox = document.getElementById('ahAlgoBox');
+
+      // 更新安全级别显示
+      let level = 'Low';
+      let levelClass = 'level-low';
+      if (integrity === 'required' && confidentiality === 'required') {
+        level = 'High';
+        levelClass = 'level-high';
+      } else if (integrity === 'preferred' || confidentiality === 'preferred' ||
+                 integrity === 'required' || confidentiality === 'required') {
+        level = 'Medium';
+        levelClass = 'level-medium';
+      }
+      const el = document.getElementById('statLevel');
+      el.textContent = level;
+      el.className = 'stat-value ' + levelClass;
+
+      // 根据 Security Indication 自动配置 IPsec
+      let protocol = 'esp';
+      let bgColor = 'linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%)';
+      let borderColor = '#22c55e';
+      let icon = '✅';
+      let title = '';
+      let desc = '';
+      let details = '';
+
+      if (confidentiality === 'required' || confidentiality === 'preferred') {
+        // 需要机密性 → 必须用 ESP
+        if (integrity === 'required') {
+          protocol = 'esp';
+          title = '推荐配置: ESP (加密+完整性)';
+          desc = '同时满足机密性和完整性保护需求';
+          details = '<strong>协议:</strong> ESP (IP协议号50) | <strong>模式:</strong> 隧道模式 | <strong>加密:</strong> AES-256 | <strong>完整性:</strong> SHA-256';
+          icon = '🔒';
+        } else {
+          protocol = 'esp';
+          title = '推荐配置: ESP (加密)';
+          desc = '提供机密性保护（数据加密）';
+          details = '<strong>协议:</strong> ESP | <strong>功能:</strong> 加密传输数据，防止窃听';
+          icon = '🔒';
+        }
+        // 禁用 AH
+        for (let opt of protocolSelect.options) {
+          if (opt.value === 'ah') {
+            opt.disabled = true;
+            opt.textContent = 'AH - 仅完整性 ⛔ 不支持加密';
+          } else {
+            opt.disabled = false;
+          }
+        }
+        espBox.style.display = 'block';
+        ahBox.style.display = 'none';
+      } else if (confidentiality === 'not-needed' && (integrity === 'required' || integrity === 'preferred')) {
+        // 仅需完整性 → 推荐 AH
+        protocol = 'ah';
+        title = '推荐配置: AH (仅完整性)';
+        desc = '仅需完整性保护，无需加密（性能更优）';
+        details = '<strong>协议:</strong> AH (IP协议号51) | <strong>功能:</strong> 验证数据完整性，防止篡改 | <strong>注意:</strong> 数据明文传输';
+        icon = '🛡️';
+        bgColor = 'linear-gradient(135deg, #fef9c3 0%, #fef08a 100%)';
+        borderColor = '#eab308';
+        // 启用 AH 并推荐
+        for (let opt of protocolSelect.options) {
+          opt.disabled = false;
+          if (opt.value === 'ah') {
+            opt.textContent = 'AH - 仅完整性 ✅ 推荐';
+          } else if (opt.value === 'esp') {
+            opt.textContent = 'ESP - 加密 + 完整性 (也可选)';
+          }
+        }
+        espBox.style.display = 'none';
+        ahBox.style.display = 'block';
+      } else {
+        // 都不需要
+        protocol = 'esp';
+        title = '安全要求: 无强制要求';
+        desc = '完整性和机密性都设为 not-needed';
+        details = '<strong>建议:</strong> 如需安全传输，仍推荐启用 ESP 加密';
+        icon = 'ℹ️';
+        bgColor = 'linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%)';
+        borderColor = '#94a3b8';
+        // 恢复所有选项
+        for (let opt of protocolSelect.options) {
+          opt.disabled = false;
+          if (opt.value === 'esp') opt.textContent = 'ESP - 加密 + 完整性';
+          if (opt.value === 'ah') opt.textContent = 'AH - 仅完整性 (不加密)';
+          if (opt.value === 'ah+esp') opt.textContent = 'AH+ESP - 联合封装';
+        }
+        espBox.style.display = 'block';
+        ahBox.style.display = 'block';
+      }
+
+      // 更新推荐配置显示
+      protocolSelect.value = protocol;
+      configDiv.style.background = bgColor;
+      configDiv.style.borderColor = borderColor;
+      configIcon.textContent = icon;
+      configTitle.textContent = title;
+      configDesc.textContent = desc;
+      configDetails.innerHTML = details;
+
+      // 更新按钮文字，显示将使用的协议
+      const btnUPF = document.getElementById('btnStartUPF');
+      const btnGNB = document.getElementById('btnStartGNB');
+      const protocolName = protocol.toUpperCase();
+      if (btnUPF) btnUPF.innerHTML = `🖥️ 应用 ${protocolName} 配置并启动 UPF`;
+      if (btnGNB) btnGNB.innerHTML = `📶 应用 ${protocolName} 配置并启动 gNB`;
+
+      updateProtocolHint();
+    }
+
+    // 兼容旧函数名
+    function updateSecurityLevel() {
+      updateSecurityConfig();
+    }
+
+    // Update protocol hint and sync back to Security Indication
+    function updateProtocolHint() {
+      const protocol = document.getElementById('protocol').value;
+      const hint = document.getElementById('protocolHint');
+      const espBox = document.getElementById('espAlgoBox');
+      const ahBox = document.getElementById('ahAlgoBox');
+      const integritySelect = document.getElementById('integrity');
+      const confidentialitySelect = document.getElementById('confidentiality');
+
+      switch (protocol) {
+        case 'ah':
+          hint.innerHTML = 'AH: 仅完整性验证，IP协议号 51';
+          espBox.style.display = 'none';
+          ahBox.style.display = 'block';
+          // 反向同步: AH 不提供加密，所以机密性应设为 not-needed
+          if (confidentialitySelect.value === 'required') {
+            confidentialitySelect.value = 'not-needed';
+          }
+          // 完整性应启用
+          if (integritySelect.value === 'not-needed') {
+            integritySelect.value = 'required';
+          }
+          break;
+        case 'ah+esp':
+          hint.innerHTML = 'AH+ESP: 联合封装，最高安全';
+          espBox.style.display = 'block';
+          ahBox.style.display = 'block';
+          // 反向同步: AH+ESP 是最高安全级别，两者都应启用
+          integritySelect.value = 'required';
+          confidentialitySelect.value = 'required';
+          break;
+        default: // esp
+          hint.innerHTML = 'ESP: 加密+完整性，IP协议号 50';
+          espBox.style.display = 'block';
+          ahBox.style.display = 'none';
+          // 反向同步: ESP 提供加密，机密性可以是 required
+          // 保持用户当前选择，除非选了 AH 专属的组合
+          break;
+      }
+
+      // 更新推荐配置显示
+      syncRecommendedConfig(protocol);
+    }
+
+    // 同步推荐配置显示（从高级配置反向同步）
+    function syncRecommendedConfig(protocol) {
+      const configDiv = document.getElementById('recommendedConfig');
+      const configIcon = document.getElementById('configIcon');
+      const configTitle = document.getElementById('configTitle');
+      const configDesc = document.getElementById('configDesc');
+      const configDetails = document.getElementById('configDetails');
+      const btnUPF = document.getElementById('btnStartUPF');
+      const btnGNB = document.getElementById('btnStartGNB');
+
+      let bgColor, borderColor, icon, title, desc, details;
+      const protocolName = protocol.toUpperCase();
+
+      switch (protocol) {
+        case 'ah':
+          bgColor = 'linear-gradient(135deg, #fef9c3 0%, #fef08a 100%)';
+          borderColor = '#eab308';
+          icon = '🛡️';
+          title = '当前配置: AH (仅完整性)';
+          desc = '提供完整性保护，数据明文传输';
+          details = '<strong>协议:</strong> AH (IP协议号51) | <strong>功能:</strong> 验证数据完整性，防止篡改 | <strong>⚠️ 注意:</strong> 数据不加密';
+          break;
+        case 'ah+esp':
+          bgColor = 'linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%)';
+          borderColor = '#3b82f6';
+          icon = '🔐';
+          title = '当前配置: AH+ESP (最高安全)';
+          desc = '联合封装，同时提供加密和完整性保护';
+          details = '<strong>协议:</strong> ESP+AH | <strong>功能:</strong> AH 保护整个 ESP 分组 | <strong>安全级别:</strong> 最高';
+          break;
+        default:
+          bgColor = 'linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%)';
+          borderColor = '#22c55e';
+          icon = '🔒';
+          title = '当前配置: ESP (加密+完整性)';
+          desc = '提供数据加密和完整性保护';
+          details = '<strong>协议:</strong> ESP (IP协议号50) | <strong>功能:</strong> 加密传输数据，防止窃听和篡改';
+      }
+
+      configDiv.style.background = bgColor;
+      configDiv.style.borderColor = borderColor;
+      configIcon.textContent = icon;
+      configTitle.textContent = title;
+      configDesc.textContent = desc;
+      configDetails.innerHTML = details;
+
+      // 更新按钮文字
+      if (btnUPF) btnUPF.innerHTML = `🖥️ 应用 ${protocolName} 配置并启动 UPF`;
+      if (btnGNB) btnGNB.innerHTML = `📶 应用 ${protocolName} 配置并启动 gNB`;
+    }
+
+    // Update encapsulation mode hint
+    function updateEncapHint() {
+      const encapMode = document.getElementById('encapMode').value;
+      const hint = document.getElementById('encapHint');
+
+      if (encapMode === 'transport') {
+        hint.innerHTML = '<strong>传输模式</strong>: 仅加密/验证传输层载荷<br>AH/ESP 头插入在 IP 头之后，不改变原 IP 头，适用于端到端通信';
+      } else {
+        hint.innerHTML = '<strong>隧道模式</strong>: 封装完整 IP 包，适用于网关间通信<br>新增外层 IP 头，保护整个原始 IP 分组';
+      }
+    }
+
+    // 获取左侧框的值（根据 localSide 决定是选择框还是输入框）
+    function getUPFIP() {
+      if (localSide === 'left') {
+        return document.getElementById('localIp').value;
+      }
+      return document.getElementById('localIpInput').value;
+    }
+    
+    // 获取右侧框的值（根据 localSide 决定是选择框还是输入框）
+    function getGNBIP() {
+      if (localSide === 'right') {
+        return document.getElementById('remoteIp').value;
+      }
+      return document.getElementById('remoteIpInput').value;
+    }
+
+    // Build request payload
+    function getPayload(applyFlag) {
+      return {
+        localIp: getLocalIP(),
+        remoteIp: getRemoteIP(),
+        n3Ip: document.getElementById('n3Ip').value,
+        n9Ip: document.getElementById('n9Ip').value,
+        integrity: document.getElementById('integrity').value,
+        confidentiality: document.getElementById('confidentiality').value,
+        psk: document.getElementById('psk').value,
+        connectionName: document.getElementById('connectionName').value,
+        ike: document.getElementById('ike').value,
+        esp: document.getElementById('esp').value,
+        ah: document.getElementById('ah').value,
+        protocol: document.getElementById('protocol').value,
+        encapMode: document.getElementById('encapMode').value,
+        leftSubnet: document.getElementById('leftSubnet').value.trim(),
+        rightSubnet: document.getElementById('rightSubnet').value.trim(),
+        eapRole: getEapRole(),  // EAP 角色: server 或 client
+        outputDir: document.getElementById('outputDir').value,
+        apply: applyFlag
+      };
+    }
+
+    // 应用配置
+    async function applyConfig() {
+      const payload = getPayload(true);
+
+      if (!payload.remoteIp) {
+        setStatus('请选择 gNB IP 地址', 'error');
+        return;
+      }
+
+      if (payload.localIp === payload.remoteIp) {
+        setStatus('UPF IP 和 gNB IP 不能相同', 'error');
+        return;
+      }
+
+      if (!payload.psk) {
+        setStatus('请输入 PSK 预共享密钥', 'error');
+        return;
+      }
+
+      setStatus('正在应用配置...', 'info');
+
+      try {
+        const res = await fetch('/api/generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        if (!res.ok) {
+          const msg = await res.text();
+          throw new Error(msg);
+        }
+
+        const data = await res.json();
+
+        if (data.applied) {
+          let msg = `✅ 配置已写入: ${data.appliedConfPath}`;
+          if (data.reloadSucceeded) {
+            msg += '\n✅ IPsec 服务已重载';
+            if (data.connectionUp) {
+              msg += '\n🔒 安全连接已建立，UPF ↔ gNB 完整性保护和加密已启用！';
+            } else if (data.connectionStatus) {
+              msg += `\n⚠️ 连接状态: ${data.connectionStatus}`;
+              msg += '\n提示: 请确保对端 gNB 也配置了相同的 IPsec 参数';
+            }
+          } else if (data.reloadMessage) {
+            msg += `\n⚠️ 重载状态: ${data.reloadMessage}`;
+          }
+          setStatus(msg, data.connectionUp ? 'success' : 'info');
+        } else {
+          setStatus('配置生成成功，但未写入磁盘', 'info');
+        }
+      } catch (e) {
+        setStatus('应用失败: ' + e.message, 'error');
+      }
+    }
+
+    // Set status message
+    function setStatus(msg, type) {
+      const el = document.getElementById('status');
+      el.textContent = msg;
+      el.className = 'show ' + type;
+    }
+
+    // ==================== 模拟测试功能 ====================
+
+    // 运行模拟测试
+    async function runSimulationTest() {
+      const localIp = getLocalIP();
+      const remoteIp = getRemoteIP();
+      const integrity = document.getElementById('integrity').value;
+      const confidentiality = document.getElementById('confidentiality').value;
+      const psk = document.getElementById('psk').value || 'TestKey123';
+
+      if (!localIp) {
+        setTestStatus('请选择本机 IP 地址', 'error');
+        return;
+      }
+      if (!remoteIp) {
+        setTestStatus('请输入对端 IP 地址', 'error');
+        return;
+      }
+      if (localIp === remoteIp) {
+        setTestStatus('UPF IP 和 gNB IP 不能相同', 'error');
+        return;
+      }
+
+      setTestStatus('正在启动模拟测试...', 'info');
+
+      try {
+        const res = await fetch('/api/test', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            localIp: localIp,
+            remoteIp: remoteIp,
+            integrity: integrity,
+            confidentiality: confidentiality,
+            psk: psk
+          })
+        });
+
+        const data = await res.json();
+
+        let output = '========== 模拟测试结果 ==========\n\n';
+        output += `状态: ${data.message}\n\n`;
+        output += `UPF IP: ${localIp}\n`;
+        output += `gNB IP: ${remoteIp}\n`;
+        output += `GTP-U 端口: 2152\n\n`;
+
+        if (data.ipsecStatus) {
+          output += '---------- IPsec 状态 ----------\n';
+          output += data.ipsecStatus + '\n';
+        }
+
+        if (data.testResult) {
+          output += '---------- Ping 测试 ----------\n';
+          output += data.testResult + '\n';
+        }
+
+        if (data.encrypted) {
+          output += '\n✅ 加密验证: 数据已通过 IPsec 隧道加密传输\n';
+        }
+
+        document.getElementById('testOutput').value = output;
+
+        if (data.success) {
+          setTestStatus(data.message, 'success');
+        } else {
+          setTestStatus(data.message, 'error');
+        }
+      } catch (e) {
+        setTestStatus('测试失败: ' + e.message, 'error');
+      }
+    }
+
+    // 查看 IPsec 状态
+    async function checkIPsecStatus() {
+      setTestStatus('正在获取 IPsec 状态...', 'info');
+
+      try {
+        const res = await fetch('/api/status');
+        const data = await res.json();
+
+        let output = '========== IPsec 状态 ==========\n\n';
+        if (data.available) {
+          output += data.status || '无活动连接';
+        } else {
+          output += '错误: ' + (data.error || '无法获取状态');
+        }
+
+        document.getElementById('testOutput').value = output;
+        setTestStatus('状态获取完成', 'success');
+      } catch (e) {
+        setTestStatus('获取状态失败: ' + e.message, 'error');
+      }
+    }
+
+    // 直接 Ping 测试（无需弹窗）
+    async function runPingDirect(direction) {
+      const localIpVal = getLocalIP();
+      const remoteIpVal = getRemoteIP();
+
+      if (!localIpVal || !remoteIpVal) {
+        setTestStatus('请先填写本机 IP 和对端 IP', 'error');
+        return;
+      }
+
+      // 始终从本机 ping 对端（不能绑定远程 IP 作为源）
+      var sourceIp = localIpVal;
+      var targetIp = remoteIpVal;
+      var localRole = getLocalRole().role.toUpperCase();
+      var remoteRole = getRemoteRoleName();
+      var label = localRole + ' (' + sourceIp + ') → ' + remoteRole + ' (' + targetIp + ')';
+
+      setTestStatus(`正在 Ping ${targetIp}...`, 'info');
+
+      try {
+        const res = await fetch('/api/ping', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            source: sourceIp,
+            target: targetIp,
+            count: 4
+          })
+        });
+        const data = await res.json();
+        
+        let output = `========== ${label} ==========\n\n`;
+        output += data.result + '\n';
+        
+        if (data.result && data.result.includes('bytes from')) {
+          const protocol = document.getElementById('protocol').value;
+          output += '\n✅ Ping 成功！网络连通正常';
+          output += '\n\n⚠️ 注意: Ping 成功仅表示网络连通，需抓包验证 IPsec 是否生效:';
+          if (protocol === 'ah') {
+            output += '\n   验证命令: sudo tcpdump -i any ah';
+            output += '\n   预期结果: 看到 AH(spi=xxx) 数据包';
+            output += '\n   说明: AH 仅提供完整性保护，数据明文传输';
+          } else if (protocol === 'ah+esp') {
+            output += "\n   验证命令: sudo tcpdump -i any 'ah or esp'";
+            output += '\n   预期结果: 同时看到 AH 和 ESP 数据包';
+          } else {
+            output += '\n   验证命令: sudo tcpdump -i any esp';
+            output += '\n   预期结果: 看到 ESP(spi=xxx) 数据包';
+            output += '\n   说明: ESP 提供加密+完整性保护';
+          }
+        } else {
+          output += '\n⚠️ Ping 失败，请检查:';
+          output += '\n   1. IPsec 连接状态: ipsec status';
+          output += '\n   2. 防火墙规则: iptables -L';
+          output += '\n   3. 路由配置: ip route';
+        }
+
+        document.getElementById('testOutput').value = output;
+        setTestStatus('Ping 测试完成', 'success');
+      } catch (e) {
+        setTestStatus('Ping 测试失败: ' + e.message, 'error');
+      }
+    }
+
+    // 设置测试状态
+    function setTestStatus(msg, type) {
+      const el = document.getElementById('testStatus');
+      el.textContent = msg;
+      el.style.display = 'block';
+      el.style.padding = '10px 14px';
+      el.style.borderRadius = '8px';
+      el.style.fontWeight = '600';
+      el.style.fontSize = '13px';
+
+      if (type === 'success') {
+        el.style.background = '#d1fae5';
+        el.style.color = '#065f46';
+      } else if (type === 'error') {
+        el.style.background = '#fee2e2';
+        el.style.color = '#991b1b';
+      } else {
+        el.style.background = '#fef3c7';
+        el.style.color = '#92400e';
+      }
+    }
+
+    // ==================== 分离模式函数 ====================
+
+    // 启动 UPF
+    async function startUPF() {
+      const localIp = getLocalIP();
+      const remoteIp = getRemoteIP();
+      const authMethod = getAuthMethod();
+      const psk = document.getElementById('psk').value;
+
+      if (!localIp) {
+        setTestStatus('请选择本机 IP', 'error');
+        return;
+      }
+      if (!remoteIp) {
+        setTestStatus('请输入对端 IP 地址', 'error');
+        return;
+      }
+      if (authMethod === 'psk' && !psk) {
+        setTestStatus('请输入 PSK 密钥', 'error');
+        return;
+      }
+      if (authMethod === 'eap') {
+        const eapMethod = document.getElementById('eapMethod').value;
+        if (eapMethod !== 'eap-tls') {
+          const eapUser = document.getElementById('eapUsername').value;
+          const eapPass = document.getElementById('eapPassword').value;
+          if (!eapUser || !eapPass) {
+            setTestStatus('请输入 EAP 用户名和密码', 'error');
+            return;
+          }
+        }
+      }
+      if (localIp === remoteIp) {
+        setTestStatus('本端 IP 和对端 IP 不能相同', 'error');
+        return;
+      }
+
+      setTestStatus('正在启动 UPF 模式...', 'info');
+      document.getElementById('testOutput').value = '';
+
+      try {
+        const payload = {
+          localIp: localIp,
+          remoteIp: remoteIp,
+          authMethod: authMethod,
+          psk: psk,
+          certName: 'upf',
+          esp: document.getElementById('esp').value,
+          ah: document.getElementById('ah').value,
+          protocol: document.getElementById('protocol').value,
+          encapMode: document.getElementById('encapMode').value,
+          leftSubnet: document.getElementById('leftSubnet').value.trim(),
+          rightSubnet: document.getElementById('rightSubnet').value.trim()
+        };
+
+        // 添加 EAP 参数
+        if (authMethod === 'eap') {
+          payload.eapMethod = document.getElementById('eapMethod').value;
+          payload.eapUsername = document.getElementById('eapUsername').value;
+          payload.eapPassword = document.getElementById('eapPassword').value;
+          payload.eapRole = getEapRole();  // 添加 EAP 角色
+        }
+
+        const res = await fetch('/api/start-upf', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        document.getElementById('testOutput').value = data.message || JSON.stringify(data, null, 2);
+        
+        if (data.established) {
+          setTestStatus('✅ UPF 已启动，IPsec 连接已建立！', 'success');
+        } else if (data.success) {
+          setTestStatus('✅ UPF 已启动，等待对端连接...', 'info');
+        } else {
+          setTestStatus('⚠️ UPF 启动失败', 'error');
+        }
+      } catch (e) {
+        setTestStatus('启动失败: ' + e.message, 'error');
+      }
+    }
+
+    // 启动 gNB
+    async function startGNB() {
+      const localIp = getLocalIP();
+      const remoteIp = getRemoteIP();
+      const authMethod = getAuthMethod();
+      const psk = document.getElementById('psk').value;
+
+      if (!localIp) {
+        setTestStatus('请选择本机 IP', 'error');
+        return;
+      }
+      if (!remoteIp) {
+        setTestStatus('请输入对端 IP 地址', 'error');
+        return;
+      }
+      if (authMethod === 'psk' && !psk) {
+        setTestStatus('请输入 PSK 密钥', 'error');
+        return;
+      }
+      if (authMethod === 'eap') {
+        const eapMethod = document.getElementById('eapMethod').value;
+        if (eapMethod !== 'eap-tls') {
+          const eapUser = document.getElementById('eapUsername').value;
+          const eapPass = document.getElementById('eapPassword').value;
+          if (!eapUser || !eapPass) {
+            setTestStatus('请输入 EAP 用户名和密码', 'error');
+            return;
+          }
+        }
+      }
+      if (localIp === remoteIp) {
+        setTestStatus('本端 IP 和对端 IP 不能相同', 'error');
+        return;
+      }
+
+      setTestStatus('正在启动 gNB 模式...', 'info');
+      document.getElementById('testOutput').value = '';
+
+      try {
+        const payload = {
+          localIp: localIp,
+          remoteIp: remoteIp,
+          authMethod: authMethod,
+          psk: psk,
+          certName: 'gnb',
+          esp: document.getElementById('esp').value,
+          ah: document.getElementById('ah').value,
+          protocol: document.getElementById('protocol').value,
+          encapMode: document.getElementById('encapMode').value,
+          leftSubnet: document.getElementById('leftSubnet').value.trim(),
+          rightSubnet: document.getElementById('rightSubnet').value.trim()
+        };
+
+        // 添加 EAP 参数
+        if (authMethod === 'eap') {
+          payload.eapMethod = document.getElementById('eapMethod').value;
+          payload.eapUsername = document.getElementById('eapUsername').value;
+          payload.eapPassword = document.getElementById('eapPassword').value;
+          payload.eapRole = getEapRole();  // 添加 EAP 角色
+        }
+
+        const res = await fetch('/api/start-gnb', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        document.getElementById('testOutput').value = data.message || JSON.stringify(data, null, 2);
+        
+        if (data.established) {
+          setTestStatus('✅ gNB 已启动，IPsec 连接已建立！', 'success');
+        } else if (data.success) {
+          setTestStatus('✅ gNB 已启动，等待对端连接...', 'info');
+        } else {
+          setTestStatus('⚠️ gNB 启动失败', 'error');
+        }
+      } catch (e) {
+        setTestStatus('启动失败: ' + e.message, 'error');
+      }
+    }
+
+    // 启动 AMF
+    async function startAMF() {
+      const localIp = getLocalIP();
+      const remoteIp = getRemoteIP();
+      const authMethod = getAuthMethod();
+      const psk = document.getElementById('psk').value;
+
+      if (!localIp) {
+        setTestStatus('请选择本机 IP', 'error');
+        return;
+      }
+      if (!remoteIp) {
+        setTestStatus('请输入对端 IP 地址', 'error');
+        return;
+      }
+      if (authMethod === 'psk' && !psk) {
+        setTestStatus('请输入 PSK 密钥', 'error');
+        return;
+      }
+      if (authMethod === 'eap') {
+        const eapMethod = document.getElementById('eapMethod').value;
+        if (eapMethod !== 'eap-tls') {
+          const eapUser = document.getElementById('eapUsername').value;
+          const eapPass = document.getElementById('eapPassword').value;
+          if (!eapUser || !eapPass) {
+            setTestStatus('请输入 EAP 用户名和密码', 'error');
+            return;
+          }
+        }
+      }
+      if (localIp === remoteIp) {
+        setTestStatus('本端 IP 和对端 IP 不能相同', 'error');
+        return;
+      }
+
+      setTestStatus('正在启动 AMF 模式...', 'info');
+      document.getElementById('testOutput').value = '';
+
+      try {
+        const payload = {
+          localIp: localIp,
+          remoteIp: remoteIp,
+          authMethod: authMethod,
+          psk: psk,
+          certName: 'amf',
+          esp: document.getElementById('esp').value,
+          ah: document.getElementById('ah').value,
+          protocol: document.getElementById('protocol').value,
+          encapMode: document.getElementById('encapMode').value,
+          leftSubnet: document.getElementById('leftSubnet').value.trim(),
+          rightSubnet: document.getElementById('rightSubnet').value.trim()
+        };
+
+        if (authMethod === 'eap') {
+          payload.eapMethod = document.getElementById('eapMethod').value;
+          payload.eapUsername = document.getElementById('eapUsername').value;
+          payload.eapPassword = document.getElementById('eapPassword').value;
+          payload.eapRole = getEapRole();
+        }
+
+        const res = await fetch('/api/start-amf', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        document.getElementById('testOutput').value = data.message || JSON.stringify(data, null, 2);
+        
+        if (data.established) {
+          setTestStatus('✅ AMF 已启动，IPsec 连接已建立！', 'success');
+        } else if (data.success) {
+          setTestStatus('✅ AMF 已启动，等待 gNB 连接...', 'info');
+        } else {
+          setTestStatus('⚠️ AMF 启动失败', 'error');
+        }
+      } catch (e) {
+        setTestStatus('启动失败: ' + e.message, 'error');
+      }
+    }
+
+    // 启动 SMF
+    async function startSMF() {
+      const localIp = getLocalIP();
+      const remoteIp = getRemoteIP();
+      const authMethod = getAuthMethod();
+      const psk = document.getElementById('psk').value;
+
+      if (!localIp) {
+        setTestStatus('请选择本机 IP', 'error');
+        return;
+      }
+      if (!remoteIp) {
+        setTestStatus('请输入对端 IP 地址', 'error');
+        return;
+      }
+      if (authMethod === 'psk' && !psk) {
+        setTestStatus('请输入 PSK 密钥', 'error');
+        return;
+      }
+      if (authMethod === 'eap') {
+        const eapMethod = document.getElementById('eapMethod').value;
+        if (eapMethod !== 'eap-tls') {
+          const eapUser = document.getElementById('eapUsername').value;
+          const eapPass = document.getElementById('eapPassword').value;
+          if (!eapUser || !eapPass) {
+            setTestStatus('请输入 EAP 用户名和密码', 'error');
+            return;
+          }
+        }
+      }
+      if (localIp === remoteIp) {
+        setTestStatus('本端 IP 和对端 IP 不能相同', 'error');
+        return;
+      }
+
+      setTestStatus('正在启动 SMF 模式...', 'info');
+      document.getElementById('testOutput').value = '';
+
+      try {
+        const payload = {
+          localIp: localIp,
+          remoteIp: remoteIp,
+          authMethod: authMethod,
+          psk: psk,
+          certName: 'smf',
+          esp: document.getElementById('esp').value,
+          ah: document.getElementById('ah').value,
+          protocol: document.getElementById('protocol').value,
+          encapMode: document.getElementById('encapMode').value,
+          leftSubnet: document.getElementById('leftSubnet').value.trim(),
+          rightSubnet: document.getElementById('rightSubnet').value.trim()
+        };
+
+        if (authMethod === 'eap') {
+          payload.eapMethod = document.getElementById('eapMethod').value;
+          payload.eapUsername = document.getElementById('eapUsername').value;
+          payload.eapPassword = document.getElementById('eapPassword').value;
+          payload.eapRole = getEapRole();
+        }
+
+        const res = await fetch('/api/start-smf', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        document.getElementById('testOutput').value = data.message || JSON.stringify(data, null, 2);
+        
+        if (data.established) {
+          setTestStatus('✅ SMF 已启动，IPsec 连接已建立！', 'success');
+        } else if (data.success) {
+          setTestStatus('✅ SMF 已启动，等待 UPF 连接...', 'info');
+        } else {
+          setTestStatus('⚠️ SMF 启动失败', 'error');
+        }
+      } catch (e) {
+        setTestStatus('启动失败: ' + e.message, 'error');
+      }
+    }
+
+    // 实时抓包验证
+    async function startCaptureVerify() {
+      const protocol = document.getElementById('protocol').value;
+      const upfIp = getLocalIP();
+      const gnbIp = getRemoteIP();
+      const duration = 10; // 抓包 10 秒
+
+      setTestStatus(`🔍 正在抓包验证 ${protocol.toUpperCase()} 协议 (${duration}秒)...`, 'info');
+      setTestStatus(`⏳ 请让对端现在发送流量 (如 ping)...`, 'info');
+
+      let output = `========== 实时抓包验证 ==========\n`;
+      output += `协议: ${protocol.toUpperCase()}\n`;
+      output += `本地: ${upfIp || '未配置'}\n`;
+      output += `对端: ${gnbIp || '未配置'}\n`;
+      output += `时长: ${duration} 秒\n\n`;
+      output += `⏳ 正在抓包，请让对端发送流量...\n`;
+      document.getElementById('testOutput').value = output;
+
+      try {
+        const res = await fetch('/api/capture-verify', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            protocol: protocol,
+            duration: duration,
+            localIp: upfIp,
+            remoteIp: gnbIp
+          })
+        });
+
+        const data = await res.json();
+        document.getElementById('testOutput').value = data.output || '抓包完成';
+
+        if (data.packetCount > 0) {
+          if (protocol === 'ah' && data.hasAH) {
+            setTestStatus(`✅ AH 完整性保护验证成功！捕获 ${data.packetCount} 个 AH 包`, 'success');
+          } else if (protocol === 'ah+esp' && data.hasAH && data.hasESP) {
+            setTestStatus(`✅ AH+ESP 联合保护验证成功！`, 'success');
+          } else if (protocol === 'esp' && data.hasESP) {
+            setTestStatus(`✅ ESP 加密保护验证成功！捕获 ${data.packetCount} 个 ESP 包`, 'success');
+          } else {
+            setTestStatus(`⚠️ 捕获到数据包，但协议类型不匹配`, 'info');
+          }
+        } else {
+          setTestStatus(`❌ 未捕获到 ${protocol.toUpperCase()} 数据包，请检查配置`, 'error');
+        }
+      } catch (e) {
+        setTestStatus('抓包失败: ' + e.message, 'error');
+      }
+    }
+
+    // 停止 IPsec
+    async function stopIPsec() {
+      setTestStatus('正在停止 IPsec...', 'info');
+
+      try {
+        const res = await fetch('/api/stop-ipsec', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' }
+        });
+        const data = await res.json();
+        document.getElementById('testOutput').value = data.message || '已停止';
+        setTestStatus('✅ IPsec 已停止', 'success');
+      } catch (e) {
+        setTestStatus('停止失败: ' + e.message, 'error');
+      }
+    }
+
+    // ==================== 认证方式切换 ====================
+
+    // 切换认证方式
+    function toggleAuthMethod() {
+      const authMethod = document.querySelector('input[name="authMethod"]:checked').value;
+      const pskSection = document.getElementById('pskSection');
+      const certSection = document.getElementById('certSection');
+      const eapSection = document.getElementById('eapSection');
+      const authPskLabel = document.getElementById('authPskLabel');
+      const authCertLabel = document.getElementById('authCertLabel');
+      const authEapLabel = document.getElementById('authEapLabel');
+
+      // 重置所有标签样式
+      authPskLabel.style.borderColor = '#d1d5db';
+      authPskLabel.style.background = '#fff';
+      authCertLabel.style.borderColor = '#d1d5db';
+      authCertLabel.style.background = '#fff';
+      authEapLabel.style.borderColor = '#d1d5db';
+      authEapLabel.style.background = '#fff';
+
+      // 隐藏所有配置区域
+      pskSection.style.display = 'none';
+      certSection.style.display = 'none';
+      eapSection.style.display = 'none';
+
+      if (authMethod === 'psk') {
+        pskSection.style.display = 'block';
+        authPskLabel.style.borderColor = '#6366f1';
+        authPskLabel.style.background = '#eef2ff';
+      } else if (authMethod === 'cert') {
+        certSection.style.display = 'block';
+        authCertLabel.style.borderColor = '#f59e0b';
+        authCertLabel.style.background = '#fef3c7';
+        checkCertStatus();
+      } else if (authMethod === 'eap') {
+        eapSection.style.display = 'block';
+        authEapLabel.style.borderColor = '#3b82f6';
+        authEapLabel.style.background = '#dbeafe';
+        toggleEapFields();
+      }
+    }
+
+    // 获取 EAP 角色
+    function getEapRole() {
+      const checked = document.querySelector('input[name="eapRole"]:checked');
+      return checked ? checked.value : 'server';
+    }
+
+    // 更新 EAP 角色 UI
+    function updateEapRoleUI() {
+      const role = getEapRole();
+      const serverLabel = document.getElementById('eapRoleServerLabel');
+      const clientLabel = document.getElementById('eapRoleClientLabel');
+      const hint = document.getElementById('eapRoleHint');
+
+      if (role === 'server') {
+        serverLabel.style.borderColor = '#3b82f6';
+        serverLabel.style.background = '#eff6ff';
+        serverLabel.querySelector('span').style.color = '#1e40af';
+        clientLabel.style.borderColor = '#d1d5db';
+        clientLabel.style.background = '#fff';
+        clientLabel.querySelector('span').style.color = '#6b7280';
+        hint.innerHTML = '🖥️ <b>服务器</b>: 使用证书认证自己，验证客户端的用户名/密码。需要有证书文件。';
+      } else {
+        clientLabel.style.borderColor = '#3b82f6';
+        clientLabel.style.background = '#eff6ff';
+        clientLabel.querySelector('span').style.color = '#1e40af';
+        serverLabel.style.borderColor = '#d1d5db';
+        serverLabel.style.background = '#fff';
+        serverLabel.querySelector('span').style.color = '#6b7280';
+        hint.innerHTML = '📱 <b>客户端</b>: 使用用户名/密码认证，主动发起连接。需要对端的 CA 证书。';
+      }
+    }
+
+    // 切换 EAP 字段显示
+    function toggleEapFields() {
+      const eapMethod = document.getElementById('eapMethod').value;
+      const credentials = document.getElementById('eapCredentials');
+      const tlsNote = document.getElementById('eapTlsNote');
+
+      if (eapMethod === 'eap-tls') {
+        credentials.style.display = 'none';
+        tlsNote.style.display = 'block';
+        // 检查证书状态
+        checkEapTlsCertStatus();
+      } else {
+        credentials.style.display = 'block';
+        tlsNote.style.display = 'none';
+      }
+    }
+
+    // 检查 EAP-TLS 证书状态
+    async function checkEapTlsCertStatus() {
+      const statusDiv = document.getElementById('eapTlsCertStatus');
+      try {
+        const res = await fetch('/api/cert-status');
+        const data = await res.json();
+        
+        if (data.hasCert) {
+          statusDiv.innerHTML = `
+            <div style="color: #166534;">
+              <strong>✅ 证书已配置</strong><br>
+              <span style="color: #6b7280;">主题: ${data.subject || 'N/A'} | 颁发者: ${data.issuer || 'N/A'} | 过期: ${data.expiry || 'N/A'}</span>
+            </div>
+          `;
+          statusDiv.style.background = '#dcfce7';
+          statusDiv.style.border = '1px solid #22c55e';
+        } else {
+          statusDiv.innerHTML = `
+            <div style="color: #dc2626;">
+              <strong>⚠️ 未配置证书</strong><br>
+              <span>请先点击下方按钮，切换到「证书」选项生成或上传证书</span>
+            </div>
+          `;
+          statusDiv.style.background = '#fee2e2';
+          statusDiv.style.border = '1px solid #ef4444';
+        }
+      } catch (e) {
+        statusDiv.innerHTML = '<span style="color: #6b7280;">无法获取证书状态</span>';
+      }
+    }
+
+    // 切换到证书认证方式
+    function switchToCertAuth() {
+      // 选中证书认证
+      document.querySelector('input[name="authMethod"][value="cert"]').checked = true;
+      toggleAuthMethod();
+      // 滚动到证书区域
+      document.getElementById('certSection').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    // 切换 EAP 密码可见性
+    function toggleEapPasswordVisibility() {
+      const pwdInput = document.getElementById('eapPassword');
+      const toggle = document.getElementById('eapPasswordToggle');
+      if (pwdInput.type === 'password') {
+        pwdInput.type = 'text';
+        toggle.textContent = '🙈';
+      } else {
+        pwdInput.type = 'password';
+        toggle.textContent = '👁️';
+      }
+    }
+
+    // 生成 EAP 凭据（用户名和密码）
+    function generateEapCredentials() {
+      const eapMethod = document.getElementById('eapMethod').value;
+      
+      // EAP-TLS 使用证书，不需要用户名密码
+      if (eapMethod === 'eap-tls') {
+        setStatus('EAP-TLS 使用证书认证，请先在「证书」选项中配置证书', 'info');
+        return;
+      }
+
+      // 生成随机用户名 (ipsec-user-xxxx)
+      const randomSuffix = Math.random().toString(36).substring(2, 6);
+      const username = 'ipsec-user-' + randomSuffix;
+
+      // 生成随机密码 (16位，包含大小写字母、数字、特殊字符)
+      const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%&*';
+      let password = '';
+      for (let i = 0; i < 16; i++) {
+        password += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+
+      // 填入输入框
+      document.getElementById('eapUsername').value = username;
+      document.getElementById('eapPassword').value = password;
+
+      // 显示密码
+      document.getElementById('eapPassword').type = 'text';
+      document.getElementById('eapPasswordToggle').textContent = '🙈';
+
+      setStatus(`✅ 已生成 EAP 凭据！用户名: ${username}，请记录密码并配置到对端`, 'success');
+    }
+
+    // 预览 EAP 配置（保留供调试用）
+    function previewEapConfig() {
+      const eapMethod = document.getElementById('eapMethod').value;
+      const eapUsername = document.getElementById('eapUsername').value || 'user';
+      const eapPassword = document.getElementById('eapPassword').value || 'password';
+      const localIp = getLocalIP();
+      const remoteIp = getRemoteIP();
+      const connName = currentMode === 'gnb' ? 'gnb-to-upf' : 'upf-to-gnb';
+      const localCert = currentMode === 'gnb' ? 'gnb' : 'upf';
+      const remoteCert = currentMode === 'gnb' ? 'upf' : 'gnb';
+      
+      let config = '';
+      let secrets = '';
+      let description = '';
+      
+      switch (eapMethod) {
+        case 'eap-mschapv2':
+          description = '📋 EAP-MSCHAPv2 配置\n使用用户名/密码进行认证，适合简单部署场景。\n\n';
+          if (currentMode === 'upf') {
+            // UPF 作为 EAP 服务器
+            config = `# /etc/ipsec.conf - UPF (EAP 服务器)
+config setup
+    charondebug="ike 1, knl 1, cfg 1, eap 2"
+
+conn ${connName}
+    keyexchange=ikev2
+    auto=add
+    type=tunnel
+    left=${localIp || '<UPF_IP>'}
+    leftid="O=Security Indication Service, CN=${localCert}"
+    leftsubnet=${localIp || '<UPF_IP>'}/32
+    leftcert=${localCert}.crt
+    leftauth=pubkey
+    right=%any
+    rightid="O=Security Indication Service, CN=${remoteCert}"
+    rightsubnet=${remoteIp || '<GNB_IP>'}/32
+    rightauth=eap-mschapv2
+    eap_identity=%identity
+    ike=aes256-sha256-modp2048
+    esp=aes256-sha256`;
+            secrets = `# /etc/ipsec.secrets - UPF
+: RSA ${localCert}.key
+${eapUsername} : EAP "${eapPassword}"`;
+          } else {
+            // gNB 作为 EAP 客户端
+            config = `# /etc/ipsec.conf - gNB (EAP 客户端)
+config setup
+    charondebug="ike 1, knl 1, cfg 1, eap 2"
+
+conn ${connName}
+    keyexchange=ikev2
+    auto=start
+    type=tunnel
+    left=${localIp || '<GNB_IP>'}
+    leftid="O=Security Indication Service, CN=${localCert}"
+    leftsubnet=${localIp || '<GNB_IP>'}/32
+    leftauth=eap-mschapv2
+    eap_identity=${eapUsername}
+    right=${remoteIp || '<UPF_IP>'}
+    rightid="O=Security Indication Service, CN=${remoteCert}"
+    rightsubnet=${remoteIp || '<UPF_IP>'}/32
+    rightauth=pubkey
+    rightca="O=Security Indication Service, CN=IPsec CA"
+    ike=aes256-sha256-modp2048
+    esp=aes256-sha256`;
+            secrets = `# /etc/ipsec.secrets - gNB
+${eapUsername} : EAP "${eapPassword}"`;
+          }
+          break;
+          
+        case 'eap-tls':
+          description = '📋 EAP-TLS 配置\n使用证书进行双向认证，安全性最高。\n需要在「证书」选项中先配置证书。\n\n';
+          config = `# /etc/ipsec.conf - ${currentMode.toUpperCase()} (EAP-TLS)
+config setup
+    charondebug="ike 1, knl 1, cfg 1, eap 2"
+
+conn ${connName}
+    keyexchange=ikev2
+    auto=${currentMode === 'gnb' ? 'start' : 'add'}
+    type=tunnel
+    left=${localIp || '<LOCAL_IP>'}
+    leftid="O=Security Indication Service, CN=${localCert}"
+    leftsubnet=${localIp || '<LOCAL_IP>'}/32
+    leftcert=${localCert}.crt
+    leftauth=eap-tls
+    right=${currentMode === 'gnb' ? (remoteIp || '<UPF_IP>') : '%any'}
+    rightid="O=Security Indication Service, CN=${remoteCert}"
+    rightsubnet=${remoteIp || '<REMOTE_IP>'}/32
+    rightauth=eap-tls
+    rightca="O=Security Indication Service, CN=IPsec CA"
+    ike=aes256-sha256-modp2048
+    esp=aes256-sha256`;
+          secrets = `# /etc/ipsec.secrets
+: RSA ${localCert}.key`;
+          break;
+          
+        case 'eap-ttls':
+          description = '📋 EAP-TTLS 配置\n隧道认证：服务器使用证书，客户端在TLS隧道内使用密码。\n\n';
+          if (currentMode === 'upf') {
+            config = `# /etc/ipsec.conf - UPF (EAP-TTLS 服务器)
+config setup
+    charondebug="ike 1, knl 1, cfg 1, eap 2"
+
+conn ${connName}
+    keyexchange=ikev2
+    auto=add
+    type=tunnel
+    left=${localIp || '<UPF_IP>'}
+    leftid="O=Security Indication Service, CN=${localCert}"
+    leftsubnet=${localIp || '<UPF_IP>'}/32
+    leftcert=${localCert}.crt
+    leftauth=pubkey
+    right=%any
+    rightauth=eap-ttls
+    eap_identity=%identity
+    ike=aes256-sha256-modp2048
+    esp=aes256-sha256`;
+            secrets = `# /etc/ipsec.secrets - UPF
+: RSA ${localCert}.key
+${eapUsername} : EAP "${eapPassword}"`;
+          } else {
+            config = `# /etc/ipsec.conf - gNB (EAP-TTLS 客户端)
+config setup
+    charondebug="ike 1, knl 1, cfg 1, eap 2"
+
+conn ${connName}
+    keyexchange=ikev2
+    auto=start
+    type=tunnel
+    left=${localIp || '<GNB_IP>'}
+    leftauth=eap-ttls
+    eap_identity=${eapUsername}
+    right=${remoteIp || '<UPF_IP>'}
+    rightid="O=Security Indication Service, CN=${remoteCert}"
+    rightauth=pubkey
+    rightca="O=Security Indication Service, CN=IPsec CA"
+    ike=aes256-sha256-modp2048
+    esp=aes256-sha256`;
+            secrets = `# /etc/ipsec.secrets - gNB
+${eapUsername} : EAP "${eapPassword}"`;
+          }
+          break;
+          
+        case 'eap-peap':
+          description = '📋 EAP-PEAP 配置\n受保护的EAP：类似TTLS，服务器证书保护内层认证。\n\n';
+          if (currentMode === 'upf') {
+            config = `# /etc/ipsec.conf - UPF (EAP-PEAP 服务器)
+config setup
+    charondebug="ike 1, knl 1, cfg 1, eap 2"
+
+conn ${connName}
+    keyexchange=ikev2
+    auto=add
+    type=tunnel
+    left=${localIp || '<UPF_IP>'}
+    leftid="O=Security Indication Service, CN=${localCert}"
+    leftsubnet=${localIp || '<UPF_IP>'}/32
+    leftcert=${localCert}.crt
+    leftauth=pubkey
+    right=%any
+    rightauth=eap-peap
+    eap_identity=%identity
+    ike=aes256-sha256-modp2048
+    esp=aes256-sha256`;
+            secrets = `# /etc/ipsec.secrets - UPF
+: RSA ${localCert}.key
+${eapUsername} : EAP "${eapPassword}"`;
+          } else {
+            config = `# /etc/ipsec.conf - gNB (EAP-PEAP 客户端)
+config setup
+    charondebug="ike 1, knl 1, cfg 1, eap 2"
+
+conn ${connName}
+    keyexchange=ikev2
+    auto=start
+    type=tunnel
+    left=${localIp || '<GNB_IP>'}
+    leftauth=eap-peap
+    eap_identity=${eapUsername}
+    right=${remoteIp || '<UPF_IP>'}
+    rightid="O=Security Indication Service, CN=${remoteCert}"
+    rightauth=pubkey
+    rightca="O=Security Indication Service, CN=IPsec CA"
+    ike=aes256-sha256-modp2048
+    esp=aes256-sha256`;
+            secrets = `# /etc/ipsec.secrets - gNB
+${eapUsername} : EAP "${eapPassword}"`;
+          }
+          break;
+      }
+      
+      // 显示配置预览
+      const output = description + config + '\n\n' + secrets;
+      if (document.getElementById('testOutput')) {
+        document.getElementById('testOutput').value = output;
+      }
+      
+      setStatus(`📋 ${eapMethod.toUpperCase()} 配置已生成`, 'info');
+    }
+
+    // 检查证书状态
+    async function checkCertStatus() {
+      try {
+        const res = await fetch('/api/cert-status');
+        const data = await res.json();
+        
+        const statusIcon = document.getElementById('certStatusIcon');
+        const statusText = document.getElementById('certStatusText');
+        const certDetails = document.getElementById('certDetails');
+        const downloadBtns = document.getElementById('certDownloadBtns');
+
+        if (data.hasCert) {
+          statusIcon.textContent = '✅';
+          statusText.textContent = '证书已配置';
+          statusText.style.color = '#059669';
+          let details = [];
+          if (data.subject) details.push(`主题: ${data.subject}`);
+          if (data.issuer) details.push(`颁发者: ${data.issuer}`);
+          if (data.expiry) details.push(`过期: ${data.expiry}`);
+          certDetails.innerHTML = details.join('<br>');
+          
+          // 显示下载按钮
+          downloadBtns.style.display = 'flex';
+        } else {
+          statusIcon.textContent = '⚠️';
+          statusText.textContent = '未配置证书';
+          statusText.style.color = '#92400e';
+          certDetails.innerHTML = '请生成或上传证书';
+          
+          // 隐藏下载按钮
+          downloadBtns.style.display = 'none';
+        }
+      } catch (e) {
+        console.log('Failed to check cert status:', e);
+      }
+    }
+
+    // 清理证书文件
+    async function cleanCertificates() {
+      if (!confirm('确定要删除所有证书文件吗？\n\n这将清理:\n• CA 证书和私钥\n• UPF 证书和私钥\n• gNB 证书和私钥\n\n删除后需要重新生成才能使用证书认证。')) {
+        return;
+      }
+
+      setStatus('🧹 正在清理证书...', 'info');
+      
+      try {
+        const res = await fetch('/api/clean-certs', { method: 'POST' });
+        const data = await res.json();
+        
+        if (data.success) {
+          setStatus(`✅ 证书清理完成！共删除 ${data.cleanedFiles} 个文件`, 'success');
+          // 刷新证书状态
+          checkCertStatus();
+        } else {
+          setStatus('⚠️ 部分文件清理失败', 'error');
+        }
+        
+        // 显示详细结果
+        alert(data.message);
+      } catch (e) {
+        setStatus('清理失败: ' + e.message, 'error');
+      }
+    }
+
+    // 下载本端证书（始终是 upf.*）
+    function downloadLocalCert() {
+      downloadCertBundle('upf');
+    }
+
+    // 下载对端证书 (身份B)
+    function downloadRemoteCert() {
+      const interfaceType = getInterfaceType();
+      if (interfaceType === 'n9') {
+        // N9 场景：对端也运行 upf 模式，但使用不同身份
+        // 下载 gnb 证书但重命名为 upf.*，这样对端也能用 upf 模式启动
+        downloadCertBundle('gnb', 'upf');
+      } else {
+        // N3 场景：对端是 gNB，保持 gnb.* 文件名
+        downloadCertBundle('gnb');
+      }
+    }
+
+    // 下载证书包
+    // target: 'upf', 'gnb', 或 'all'
+    // rename: 可选，N9场景下将对端证书重命名为 upf
+    async function downloadCertBundle(target, rename) {
+      try {
+        const certName = target || (currentMode === 'gnb' ? 'gnb' : 'upf');
+        let url = `/api/download-cert?type=bundle&name=${certName}`;
+        if (rename) {
+          url += `&rename=${rename}`;
+        }
+
+        const res = await fetch(url);
+        if (!res.ok) {
+          const err = await res.text();
+          setStatus('下载失败: ' + err, 'error');
+          return;
+        }
+
+        // 获取文件名
+        const contentDisposition = res.headers.get('Content-Disposition');
+        let filename = `ipsec-certs-${certName}.tar.gz`;
+        if (contentDisposition) {
+          const match = contentDisposition.match(/filename="?([^"]+)"?/);
+          if (match) filename = match[1];
+        }
+
+        // 下载文件
+        const blob = await res.blob();
+        const blobUrl = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = blobUrl;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        window.URL.revokeObjectURL(blobUrl);
+        document.body.removeChild(a);
+
+        setStatus(`✅ 已下载证书包: ${filename}`, 'success');
+      } catch (e) {
+        setStatus('下载失败: ' + e.message, 'error');
+      }
+    }
+
+    // 上传证书包
+    async function uploadCertBundle(input) {
+      const file = input.files[0];
+      if (!file) return;
+
+      setStatus('正在上传证书包...', 'info');
+
+      const formData = new FormData();
+      formData.append('certBundle', file);
+
+      try {
+        const res = await fetch('/api/upload-cert', {
+          method: 'POST',
+          body: formData
+        });
+
+        const data = await res.json();
+
+        if (data.success) {
+          setStatus(`✅ 证书包上传成功！已导入: ${data.uploaded.join(', ')}`, 'success');
+          checkCertStatus();
+        } else {
+          setStatus('❌ 上传失败: ' + data.error, 'error');
+        }
+      } catch (e) {
+        setStatus('❌ 上传失败: ' + e.message, 'error');
+      }
+
+      // 清空文件选择
+      input.value = '';
+    }
+
+    // 生成双端证书（UPF + gNB）
+    async function generateAllCerts() {
+      const upfIp = getLocalIP();
+      const gnbIp = getRemoteIP();
+
+      setStatus('正在生成双端证书...', 'info');
+
+      try {
+        const res = await fetch('/api/generate-all-certs', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            upfIp: upfIp || '',
+            gnbIp: gnbIp || '',
+            validDays: 365
+          })
+        });
+
+        const data = await res.json();
+
+        if (data.success) {
+          setStatus('✅ 双端证书生成成功！', 'success');
+          checkCertStatus();
+          
+          // 显示生成的证书信息
+          let output = '========== 双端证书生成结果 ==========\n\n';
+          output += '📦 生成了以下证书：\n\n';
+          output += `CA 证书:   ${data.caCertPath}\n`;
+          output += `UPF 证书:  ${data.upfCertPath}\n`;
+          output += `UPF 私钥:  ${data.upfKeyPath}\n`;
+          output += `gNB 证书:  ${data.gnbCertPath}\n`;
+          output += `gNB 私钥:  ${data.gnbKeyPath}\n`;
+          output += `\n有效期: ${data.validDays} 天\n`;
+          output += '\n✅ 所有证书由同一 CA 签发，可互相验证！\n';
+          output += '\n📥 使用方法：\n';
+          output += '1. 点击「下载证书包」\n';
+          output += '2. 将证书包上传到对端机器\n';
+          output += '3. 对端即可直接使用，无需重新生成\n';
+          
+          if (document.getElementById('testOutput')) {
+            document.getElementById('testOutput').value = output;
+          }
+        } else {
+          setStatus('❌ 证书生成失败: ' + data.error, 'error');
+        }
+      } catch (e) {
+        setStatus('❌ 生成失败: ' + e.message, 'error');
+      }
+    }
+
+    // 上传证书文件
+    async function uploadCertificates() {
+      const caCert = document.getElementById('caCertFile').files[0];
+      const localCert = document.getElementById('localCertFile').files[0];
+      const privateKey = document.getElementById('privateKeyFile').files[0];
+
+      if (!caCert && !localCert && !privateKey) {
+        setStatus('请至少选择一个证书文件', 'error');
+        return;
+      }
+
+      const formData = new FormData();
+      if (caCert) formData.append('caCert', caCert);
+      if (localCert) formData.append('localCert', localCert);
+      if (privateKey) formData.append('privateKey', privateKey);
+
+      setStatus('正在上传证书...', 'info');
+
+      try {
+        const res = await fetch('/api/upload-cert', {
+          method: 'POST',
+          body: formData
+        });
+
+        const data = await res.json();
+
+        if (data.success) {
+          setStatus('✅ 证书上传成功！', 'success');
+          checkCertStatus();
+          // 清空文件选择
+          document.getElementById('caCertFile').value = '';
+          document.getElementById('localCertFile').value = '';
+          document.getElementById('privateKeyFile').value = '';
+        } else {
+          setStatus('❌ 上传失败: ' + data.error, 'error');
+        }
+      } catch (e) {
+        setStatus('❌ 上传失败: ' + e.message, 'error');
+      }
+    }
+
+    // 获取当前认证方式
+    function getAuthMethod() {
+      return document.querySelector('input[name="authMethod"]:checked').value;
+    }
+
+    // ==================== PSK 工具函数 ====================
+
+    // 生成随机 PSK
+    function generateRandomPSK() {
+      const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*';
+      const length = 24;
+      let psk = '';
+      for (let i = 0; i < length; i++) {
+        psk += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      document.getElementById('psk').value = psk;
+      // 生成后显示密钥
+      document.getElementById('psk').type = 'text';
+      document.getElementById('pskToggle').textContent = '🙈';
+      // 根据接口类型显示正确的提示
+      const interfaceType = getInterfaceType();
+      const remoteName = interfaceType === 'n9' ? '对端 UPF' : 'gNB';
+      setStatus(`✅ 已生成随机密钥，请复制保存并配置到 ${remoteName} 端`, 'success');
+    }
+
+    // 切换 PSK 可见性
+    function togglePSKVisibility() {
+      const pskInput = document.getElementById('psk');
+      const toggle = document.getElementById('pskToggle');
+      if (pskInput.type === 'password') {
+        pskInput.type = 'text';
+        toggle.textContent = '🙈';
+      } else {
+        pskInput.type = 'password';
+        toggle.textContent = '👁️';
+      }
+    }
+
+    // 当前哪侧是本机（选择框）: 'left' 或 'right'
+    var localSide = 'left';
+
+    // 根据接口类型和本机侧，确定本机角色信息
+    function getLocalRole() {
+      const interfaceType = getInterfaceType();
+      if (localSide === 'left') {
+        switch (interfaceType) {
+          case 'n2': return { role: 'gNB', icon: '📶', color: '#3b82f6', bg: '#eff6ff' };
+          case 'n4': return { role: 'SMF', icon: '🔧', color: '#f59e0b', bg: '#fef3c7' };
+          case 'n9': return { role: 'UPF', icon: '🖥️', color: '#10b981', bg: '#ecfdf5' };
+          default:   return { role: 'gNB', icon: '📶', color: '#3b82f6', bg: '#eff6ff' };
+        }
+      } else {
+        switch (interfaceType) {
+          case 'n2': return { role: 'AMF', icon: '🏢', color: '#8b5cf6', bg: '#f5f3ff' };
+          case 'n4': return { role: 'UPF', icon: '🖥️', color: '#10b981', bg: '#ecfdf5' };
+          case 'n9': return { role: 'UPF', icon: '🖥️', color: '#10b981', bg: '#ecfdf5' };
+          default:   return { role: 'UPF', icon: '🖥️', color: '#10b981', bg: '#ecfdf5' };
+        }
+      }
+    }
+
+    // 更新顶部标题（根据本机角色）
+    function updateModeTitle() {
+      const titleEl = document.querySelector('.header .title');
+      if (!titleEl) return;
+      const r = getLocalRole();
+      titleEl.innerHTML = r.icon + ' Security Indication <span style="color: ' + r.color + ';">(' + r.role + ' 模式)</span>';
+    }
+
+    // 获取对端角色名称
+    function getRemoteRoleName() {
+      var interfaceType = getInterfaceType();
+      if (localSide === 'left') {
+        switch (interfaceType) {
+          case 'n2': return 'AMF';
+          case 'n4': return 'UPF';
+          case 'n9': return 'UPF';
+          default:   return 'UPF';
+        }
+      } else {
+        switch (interfaceType) {
+          case 'n2': return 'gNB';
+          case 'n4': return 'SMF';
+          case 'n9': return 'UPF';
+          default:   return 'gNB';
+        }
+      }
+    }
+
+    // 更新操作按钮（根据本机角色切换）
+    function updateActionButtons() {
+      var r = getLocalRole();
+      var actionButtons = document.getElementById('actionButtons');
+      var upfActions = document.getElementById('upfActions');
+      var gnbActions = document.getElementById('gnbActions');
+      var amfActions = document.getElementById('amfActions');
+      var smfActions = document.getElementById('smfActions');
+      var outputSection = document.getElementById('outputSection');
+      actionButtons.style.display = 'none';
+      upfActions.style.display = 'none';
+      gnbActions.style.display = 'none';
+      amfActions.style.display = 'none';
+      smfActions.style.display = 'none';
+      // 优先按启动模式决定按钮，避免左右侧角色推断错误
+      if (currentMode === 'gnb') {
+        gnbActions.style.display = 'flex';
+      } else if (currentMode === 'amf') {
+        amfActions.style.display = 'flex';
+      } else if (currentMode === 'smf') {
+        smfActions.style.display = 'flex';
+      } else if (currentMode === 'upf') {
+        upfActions.style.display = 'flex';
+      } else {
+        switch (r.role) {
+          case 'gNB': gnbActions.style.display = 'flex'; break;
+          case 'AMF': amfActions.style.display = 'flex'; break;
+          case 'SMF': smfActions.style.display = 'flex'; break;
+          default:    upfActions.style.display = 'flex'; break;
+        }
+      }
+      outputSection.style.display = 'block';
+
+      // 更新所有 Ping 按钮文字为对端角色
+      var remoteName = getRemoteRoleName();
+      var pingText = '📡 Ping ' + remoteName;
+      var p1 = document.getElementById('btnPingRemote1');
+      var p2 = document.getElementById('btnPingRemote2');
+      var p3 = document.getElementById('btnPingRemote3');
+      var p4 = document.getElementById('btnPingRemote4');
+      if (p1) p1.textContent = pingText;
+      if (p2) p2.textContent = pingText;
+      if (p3) p3.textContent = pingText;
+      if (p4) p4.textContent = pingText;
+    }
+
+    // 切换本机侧（点击 IP 框触发）
+    function toggleLocalSide(side) {
+      if (localSide === side) return;
+      localSide = side;
+
+      const upfBox = document.getElementById('upfIpBox');
+      const gnbBox = document.getElementById('gnbIpBox');
+      const upfSelect = document.getElementById('localIp');
+      const upfInput = document.getElementById('localIpInput');
+      const gnbSelect = document.getElementById('remoteIp');
+      const gnbInput = document.getElementById('remoteIpInput');
+      const upfTag = document.getElementById('upfLocalTag');
+      const gnbTag = document.getElementById('gnbLocalTag');
+      const upfHint = document.getElementById('upfHint');
+      const gnbHint = document.getElementById('gnbHint');
+
+      // 根据本机角色确定高亮颜色
+      var r = getLocalRole();
+      var borderColor = r.color, bgColor = r.bg;
+
+      if (side === 'left') {
+        // 左侧 = 本机（选择框），右侧 = 远程（输入框）
+        upfBox.style.border = '3px solid ' + borderColor;
+        upfBox.style.background = bgColor;
+        upfBox.style.borderRadius = '12px';
+        upfBox.style.padding = '12px';
+        if (upfTag) upfTag.style.display = 'inline';
+        upfSelect.style.display = 'block';
+        upfInput.style.display = 'none';
+        if (upfHint) upfHint.innerHTML = '✅ <strong>本机 IP</strong> - 选择本机 IP 地址';
+
+        gnbBox.style.border = '2px solid #d1d5db';
+        gnbBox.style.background = '#fff';
+        gnbBox.style.borderRadius = '12px';
+        gnbBox.style.padding = '12px';
+        if (gnbTag) gnbTag.style.display = 'none';
+        gnbSelect.style.display = 'none';
+        gnbInput.style.display = 'block';
+        if (gnbHint) gnbHint.innerHTML = '📡 <strong>远程 IP</strong> - 输入对端 IP 地址';
+      } else {
+        // 右侧 = 本机（选择框），左侧 = 远程（输入框）
+        gnbBox.style.border = '3px solid ' + borderColor;
+        gnbBox.style.background = bgColor;
+        gnbBox.style.borderRadius = '12px';
+        gnbBox.style.padding = '12px';
+        if (gnbTag) gnbTag.style.display = 'inline';
+        gnbSelect.style.display = 'block';
+        gnbInput.style.display = 'none';
+        if (gnbHint) gnbHint.innerHTML = '✅ <strong>本机 IP</strong> - 选择本机 IP 地址';
+
+        upfBox.style.border = '2px solid #d1d5db';
+        upfBox.style.background = '#fff';
+        upfBox.style.borderRadius = '12px';
+        upfBox.style.padding = '12px';
+        if (upfTag) upfTag.style.display = 'none';
+        upfSelect.style.display = 'none';
+        upfInput.style.display = 'block';
+        if (upfHint) upfHint.innerHTML = '📡 <strong>远程 IP</strong> - 输入对端 IP 地址';
+      }
+
+      // 更新顶部标题和操作按钮
+      updateModeTitle();
+      updateActionButtons();
+    }
+
+    // 获取本机 IP（选择框的值）
+    function getLocalIP() {
+      if (localSide === 'left') return document.getElementById('localIp').value;
+      return document.getElementById('remoteIp').value;
+    }
+
+    // 获取远程 IP（输入框的值）
+    function getRemoteIP() {
+      if (localSide === 'left') return document.getElementById('remoteIpInput').value;
+      return document.getElementById('localIpInput').value;
+    }
+
+    // 检测运行模式并更新 UI
+    var currentMode = '';
+    async function checkMode() {
+      try {
+        const res = await fetch('/api/mode');
+        const data = await res.json();
+        currentMode = data.mode;
+        console.log('Current mode:', currentMode);
+        
+        console.log('Applying mode:', currentMode);
+        
+        if (currentMode === 'upf') {
+          // UPF 在 N3 右侧
+          localSide = 'left'; // 强制触发
+          toggleLocalSide('right');
+        } else if (currentMode === 'gnb') {
+          // gNB 在 N3/N2 左侧
+          localSide = 'right'; // 强制触发
+          toggleLocalSide('left');
+        } else if (currentMode === 'amf') {
+          // AMF 是 N2 右侧，先切接口类型，再设置本机侧
+          const n2Radio = document.querySelector('input[name="interfaceType"][value="n2"]');
+          if (n2Radio) { n2Radio.checked = true; switchInterfaceType(); }
+          localSide = 'left'; // 强制触发
+          toggleLocalSide('right'); // AMF 在右侧
+        } else if (currentMode === 'smf') {
+          // SMF 是 N4 左侧，先切接口类型，再设置本机侧
+          const n4Radio = document.querySelector('input[name="interfaceType"][value="n4"]');
+          if (n4Radio) { n4Radio.checked = true; switchInterfaceType(); }
+          localSide = 'right'; // 强制触发
+          toggleLocalSide('left'); // SMF 在左侧
+        } else {
+          // 默认模式 (server) - 左侧默认本机
+          localSide = 'right';
+          toggleLocalSide('left');
+        }
+      } catch (e) {
+        console.log('Mode check failed:', e);
+      }
+    }
+
+    // 获取当前接口类型
+    function getInterfaceType() {
+      const checked = document.querySelector('input[name="interfaceType"]:checked');
+      return checked ? checked.value : 'n3';
+    }
+
+    // 切换接口类型 (N2/N3/N4/N9)
+    function switchInterfaceType() {
+      console.log('switchInterfaceType called');
+      const interfaceType = getInterfaceType();
+      console.log('interfaceType:', interfaceType);
+      
+      const localLabel = document.getElementById('localIpLabel');
+      const remoteLabel = document.getElementById('remoteIpLabel');
+      const interfaceHint = document.getElementById('interfaceHint');
+      const n2Label = document.getElementById('interfaceN2Label');
+      const n3Label = document.getElementById('interfaceN3Label');
+      const n4Label = document.getElementById('interfaceN4Label');
+      const n9Label = document.getElementById('interfaceN9Label');
+      const upfHint = document.getElementById('upfHint');
+      const gnbHint = document.getElementById('gnbHint');
+      const remoteInput = document.getElementById('remoteIpInput');
+      const btnStartUPF = document.getElementById('btnStartUPF');
+      const btnStartGNB = document.getElementById('btnStartGNB');
+      const btnPingRemote1 = document.getElementById('btnPingRemote1');
+      const btnPingRemote2 = document.getElementById('btnPingRemote2');
+      const portLabel = document.getElementById('portLabel');
+      const portHint = document.getElementById('portHint');
+      const portInput = document.getElementById('gtpuPort');
+
+      // 重置所有标签样式
+      const allLabels = [n2Label, n3Label, n4Label, n9Label];
+      allLabels.forEach(label => {
+        if (label) {
+          label.style.borderColor = '#d1d5db';
+          label.style.background = '#fff';
+          const span = label.querySelector('span');
+          if (span) span.style.color = '#6b7280';
+        }
+      });
+
+      // 根据接口类型设置
+      switch(interfaceType) {
+        case 'n2':
+          // N2: gNB ↔ AMF (控制面)
+          if (localLabel) localLabel.innerHTML = '📶 gNB 侧 IPsec IP <span id="upfLocalTag" style="display:none; background:#3b82f6; color:#fff; padding:2px 8px; border-radius:4px; font-size:11px; margin-left:8px;">本机</span>';
+          if (remoteLabel) remoteLabel.innerHTML = '🏢 AMF 侧 IPsec IP <span id="gnbLocalTag" style="display:none; background:#8b5cf6; color:#fff; padding:2px 8px; border-radius:4px; font-size:11px; margin-left:8px;">本机</span>';
+          if (interfaceHint) {
+            interfaceHint.innerHTML = '<strong>N2</strong>: 控制面接口，gNB 与 AMF 之间的 NGAP 协议 (SCTP)';
+            interfaceHint.style.color = '#3b82f6';
+          }
+          if (n2Label) {
+            n2Label.style.borderColor = '#60a5fa';
+            n2Label.style.background = '#eff6ff';
+            const span = n2Label.querySelector('span');
+            if (span) span.style.color = '#1e40af';
+          }
+          if (upfHint) upfHint.textContent = '选择 gNB 侧 IPsec 端点的 IP 地址';
+          if (gnbHint) gnbHint.textContent = '选择 AMF 侧 IPsec 端点的 IP 地址';
+          if (remoteInput) remoteInput.placeholder = '输入 AMF 侧 IPsec IP';
+          if (btnStartUPF) btnStartUPF.innerHTML = '🏢 启动 AMF 端';
+          if (btnStartGNB) btnStartGNB.innerHTML = '📶 启动 gNB 端';
+          if (btnPingRemote1) btnPingRemote1.textContent = '📡 Ping gNB';
+          if (btnPingRemote2) btnPingRemote2.textContent = '📡 Ping AMF';
+          if (portLabel) portLabel.textContent = '🔌 NGAP 端口';
+          if (portInput) portInput.value = '38412';
+          if (portHint) portHint.textContent = 'N2 接口 NGAP 协议标准端口（SCTP 38412）';
+          break;
+
+        case 'n4':
+          // N4: SMF ↔ UPF (控制面)
+          if (localLabel) localLabel.innerHTML = '🔧 SMF 侧 IPsec IP <span id="upfLocalTag" style="display:none; background:#f59e0b; color:#fff; padding:2px 8px; border-radius:4px; font-size:11px; margin-left:8px;">本机</span>';
+          if (remoteLabel) remoteLabel.innerHTML = '🖥️ UPF 侧 IPsec IP <span id="gnbLocalTag" style="display:none; background:#10b981; color:#fff; padding:2px 8px; border-radius:4px; font-size:11px; margin-left:8px;">本机</span>';
+          if (interfaceHint) {
+            interfaceHint.innerHTML = '<strong>N4</strong>: 控制面接口，SMF 与 UPF 之间的 PFCP 协议 (UDP 8805)';
+            interfaceHint.style.color = '#f59e0b';
+          }
+          if (n4Label) {
+            n4Label.style.borderColor = '#fbbf24';
+            n4Label.style.background = '#fef3c7';
+            const span = n4Label.querySelector('span');
+            if (span) span.style.color = '#92400e';
+          }
+          if (upfHint) upfHint.textContent = '选择 SMF 侧 IPsec 端点的 IP 地址';
+          if (gnbHint) gnbHint.textContent = '选择 UPF 侧 IPsec 端点的 IP 地址';
+          if (remoteInput) remoteInput.placeholder = '输入 UPF 侧 IPsec IP';
+          if (btnStartUPF) btnStartUPF.innerHTML = '🖥️ 启动 UPF 端';
+          if (btnStartGNB) btnStartGNB.innerHTML = '🔧 启动 SMF 端';
+          if (btnPingRemote1) btnPingRemote1.textContent = '📡 Ping SMF';
+          if (btnPingRemote2) btnPingRemote2.textContent = '📡 Ping UPF';
+          if (portLabel) portLabel.textContent = '🔌 PFCP 端口';
+          if (portInput) portInput.value = '8805';
+          if (portHint) portHint.textContent = 'N4 接口 PFCP 协议标准端口（UDP 8805）';
+          break;
+
+        case 'n9':
+          // N9: UPF ↔ UPF
+          if (localLabel) localLabel.innerHTML = '🖥️ 本端 UPF 侧 IPsec IP <span id="upfLocalTag" style="display:none; background:#10b981; color:#fff; padding:2px 8px; border-radius:4px; font-size:11px; margin-left:8px;">本机</span>';
+          if (remoteLabel) remoteLabel.innerHTML = '🖥️ 对端 UPF 侧 IPsec IP <span id="gnbLocalTag" style="display:none; background:#8b5cf6; color:#fff; padding:2px 8px; border-radius:4px; font-size:11px; margin-left:8px;">本机</span>';
+          if (interfaceHint) {
+            interfaceHint.innerHTML = '<strong>N9</strong>: UPF 间互联接口，用于 UPF 链路 (GTP-U, UDP 2152)';
+            interfaceHint.style.color = '#7c3aed';
+          }
+          if (n9Label) {
+            n9Label.style.borderColor = '#a78bfa';
+            n9Label.style.background = '#f5f3ff';
+            const span = n9Label.querySelector('span');
+            if (span) span.style.color = '#7c3aed';
+          }
+          if (upfHint) upfHint.textContent = '选择本端 UPF 侧 IPsec 端点的 IP 地址';
+          if (gnbHint) gnbHint.textContent = '选择对端 UPF 侧 IPsec 端点的 IP 地址';
+          if (remoteInput) remoteInput.placeholder = '输入对端 UPF 侧 IPsec IP';
+          if (btnStartUPF) btnStartUPF.innerHTML = '🖥️ 启动 UPF (自动识别身份)';
+          if (btnPingRemote1) btnPingRemote1.textContent = '📡 Ping 对端';
+          if (btnPingRemote2) btnPingRemote2.textContent = '📡 Ping 本端';
+          if (portLabel) portLabel.textContent = '🔌 GTP-U 端口';
+          if (portInput) portInput.value = '2152';
+          if (portHint) portHint.textContent = 'N9 接口 GTP-U 标准端口（UDP 2152）';
+          break;
+
+        default: // n3
+          // N3: gNB ↔ UPF (用户面)
+          if (localLabel) localLabel.innerHTML = '📶 gNB 侧 IPsec IP <span id="upfLocalTag" style="display:none; background:#3b82f6; color:#fff; padding:2px 8px; border-radius:4px; font-size:11px; margin-left:8px;">本机</span>';
+          if (remoteLabel) remoteLabel.innerHTML = '🖥️ UPF 侧 IPsec IP <span id="gnbLocalTag" style="display:none; background:#10b981; color:#fff; padding:2px 8px; border-radius:4px; font-size:11px; margin-left:8px;">本机</span>';
+          if (interfaceHint) {
+            interfaceHint.innerHTML = '<strong>N3</strong>: 用户面数据接口，gNB 与 UPF 之间的 GTP-U 隧道 (UDP 2152)';
+            interfaceHint.style.color = '#16a34a';
+          }
+          if (n3Label) {
+            n3Label.style.borderColor = '#86efac';
+            n3Label.style.background = '#f0fdf4';
+            const span = n3Label.querySelector('span');
+            if (span) span.style.color = '#166534';
+          }
+          if (upfHint) upfHint.textContent = '选择 gNB 侧 IPsec 端点的 IP 地址';
+          if (gnbHint) gnbHint.textContent = '选择 UPF 侧 IPsec 端点的 IP 地址';
+          if (remoteInput) remoteInput.placeholder = '输入 UPF 侧 IPsec IP';
+          if (btnStartUPF) btnStartUPF.innerHTML = '🖥️ 启动 UPF 端';
+          if (btnStartGNB) btnStartGNB.innerHTML = '📶 启动 gNB 端';
+          if (btnPingRemote1) btnPingRemote1.textContent = '📡 Ping gNB';
+          if (btnPingRemote2) btnPingRemote2.textContent = '📡 Ping UPF';
+          if (portLabel) portLabel.textContent = '🔌 GTP-U 端口';
+          if (portInput) portInput.value = '2152';
+          if (portHint) portHint.textContent = 'N3 接口 GTP-U 标准端口（UDP 2152）';
+      }
+
+      // 更新证书下载按钮
+      updateCertDownloadButtons(interfaceType);
+
+      // 更新顶部标题和操作按钮（角色随接口类型变化）
+      updateModeTitle();
+      updateActionButtons();
+    }
+
+    // 更新证书下载按钮和图示
+    function updateCertDownloadButtons(interfaceType) {
+      const btnLocal = document.getElementById('btnDownloadLocal');
+      const btnRemote = document.getElementById('btnDownloadRemote');
+      const hint = document.getElementById('certDownloadHint');
+      const diagramLeft = document.getElementById('certDiagramLeft');
+      const diagramRight = document.getElementById('certDiagramRight');
+      const diagramRightIcon = document.getElementById('certDiagramRightIcon');
+      const certLocalFiles = document.getElementById('certLocalFiles');
+      const certRemoteFiles = document.getElementById('certRemoteFiles');
+
+      if (interfaceType === 'n9') {
+        // N9 场景: UPF ↔ UPF，两端使用不同证书身份
+        if (diagramLeft) diagramLeft.innerHTML = '本端 UPF<br><small style="opacity:0.8">CN=upf</small>';
+        if (diagramRight) diagramRight.innerHTML = '对端 UPF<br><small style="opacity:0.8">CN=gnb</small>';
+        if (diagramRightIcon) diagramRightIcon.textContent = '🖥️';
+        if (btnLocal) btnLocal.innerHTML = '⬇️ 本端证书包';
+        if (btnRemote) btnRemote.innerHTML = '⬇️ 对端证书包';
+        if (certLocalFiles) certLocalFiles.textContent = 'ca.crt + upf.crt + upf.key';
+        if (certRemoteFiles) certRemoteFiles.innerHTML = 'ca.crt + <b>upf</b>.crt + <b>upf</b>.key<br><small style="color:#7c3aed;">(内含 CN=gnb，已重命名)</small>';
+        if (hint) hint.innerHTML = '💡 <b>N9:</b> 两端都运行 UPF 模式。系统自动识别证书内的实际身份 (CN)，无需手动配置。';
+      } else {
+        // N3 场景: UPF ↔ gNB
+        if (diagramLeft) diagramLeft.textContent = 'UPF';
+        if (diagramRight) diagramRight.textContent = 'gNB';
+        if (diagramRightIcon) diagramRightIcon.textContent = '📶';
+        if (btnLocal) btnLocal.innerHTML = '⬇️ 下载 UPF 包';
+        if (btnRemote) btnRemote.innerHTML = '⬇️ 下载 gNB 包';
+        if (certLocalFiles) certLocalFiles.textContent = 'ca.crt + upf.crt + upf.key';
+        if (certRemoteFiles) certRemoteFiles.textContent = 'ca.crt + gnb.crt + gnb.key';
+        if (hint) hint.innerHTML = '💡 分别下载两个包，传输给对应设备。每端只需要自己的证书包。';
+      }
+    }
+
+    // Initialize
+    // 页面初始化
+    console.log('Starting initialization...');
+    try {
+      loadInterfaces();
+      refreshNetworkStatus();
+      // 初始化认证方式样式
+      toggleAuthMethod();
+      // checkMode 是 async，必须等它完成后再初始化接口类型
+      checkMode().then(function() {
+        switchInterfaceType();
+      });
+      // 点击 IP 框切换本机/远程（排除 select/input/option 元素）
+      document.getElementById('upfIpBox').addEventListener('click', function(e) {
+        if (e.target.tagName === 'SELECT' || e.target.tagName === 'INPUT' || e.target.tagName === 'OPTION') return;
+        toggleLocalSide('left');
+      });
+      document.getElementById('gnbIpBox').addEventListener('click', function(e) {
+        if (e.target.tagName === 'SELECT' || e.target.tagName === 'INPUT' || e.target.tagName === 'OPTION') return;
+        toggleLocalSide('right');
+      });
+      console.log('Initialization complete');
+    } catch (e) {
+      console.error('Initialization error:', e);
+    }
+    // 初始化安全配置（融合 Security Indication + IPsec）
+    setTimeout(function() {
+      updateSecurityConfig();
+      updateEncapHint();
+    }, 100);
+
+    // ==================== IPsec 网络状态 & IP 管理 ====================
+
+    // 刷新网络状态总览
+    async function refreshNetworkStatus() {
+      try {
+        var res = await fetch('/api/routes/ipsec-status');
+        var data = await res.json();
+        if (!data.success) return;
+
+        // IP 转发状态
+        var badge = document.getElementById('ipForwardBadge');
+        if (data.ipForward) {
+          badge.textContent = '已启用';
+          badge.style.background = '#d1fae5';
+          badge.style.color = '#065f46';
+        } else {
+          badge.textContent = '已关闭';
+          badge.style.background = '#fee2e2';
+          badge.style.color = '#991b1b';
+        }
+
+        // 隧道状态
+        document.getElementById('tunnelStatusPre').textContent = data.tunnelStatus || '无数据';
+
+        // XFRM 策略
+        var xfrmContainer = document.getElementById('xfrmPoliciesContainer');
+        if (data.policies && data.policies.length > 0) {
+          var html = '<div style="margin-bottom:4px;font-weight:600;color:#065f46;">共 ' + data.policies.length + ' 条策略:</div>';
+          html += '<pre style="margin:0;font-size:10px;line-height:1.5;white-space:pre-wrap;word-break:break-all;">';
+          data.policies.forEach(function(p) { html += p + '\n'; });
+          html += '</pre>';
+          xfrmContainer.innerHTML = html;
+        } else {
+          xfrmContainer.innerHTML = '<span style="color:#6b7280;">无 XFRM 策略（IPsec 隧道未建立或未配置流量选择器）</span>';
+        }
+
+        // 本机 IP 列表
+        var ipContainer = document.getElementById('localIpListContainer');
+        if (data.interfaces && data.interfaces.length > 0) {
+          var ipHtml = '<table style="width:100%;border-collapse:collapse;font-size:12px;">';
+          ipHtml += '<tr style="border-bottom:1px solid #d1fae5;"><th style="text-align:left;padding:4px 8px;color:#065f46;">接口</th><th style="text-align:left;padding:4px 8px;color:#065f46;">IP 地址</th></tr>';
+          data.interfaces.forEach(function(iface) {
+            if (iface.addresses) {
+              iface.addresses.forEach(function(addr) {
+                ipHtml += '<tr style="border-bottom:1px solid #ecfdf5;"><td style="padding:3px 8px;font-weight:600;">' + iface.name + '</td><td style="padding:3px 8px;">' + addr + '</td></tr>';
+              });
+            }
+          });
+          ipHtml += '</table>';
+          ipContainer.innerHTML = ipHtml;
+        } else {
+          ipContainer.innerHTML = '<span style="color:#6b7280;">无可用 IP</span>';
+        }
+
+        // 路由表
+        document.getElementById('routeTablePre').textContent = data.routes || '无数据';
+
+        // 同时刷新接口下拉框
+        loadInterfaceList(data.interfaces);
+      } catch (e) {
+        console.log('刷新网络状态失败:', e);
+      }
+    }
+
+    // 加载接口列表到下拉框
+    function loadInterfaceList(interfaces) {
+      var ifSelect = document.getElementById('newIpInterface');
+      ifSelect.innerHTML = '<option value="">-- 选择接口 --</option>';
+      if (!interfaces) return;
+      var seen = {};
+      interfaces.forEach(function(iface) {
+        if (!seen[iface.name]) {
+          seen[iface.name] = true;
+          var opt = document.createElement('option');
+          opt.value = iface.name;
+          opt.textContent = iface.name;
+          ifSelect.appendChild(opt);
+        }
+      });
+    }
+
+    // 切换 IP 转发
+    async function toggleIpForward(enable) {
+      try {
+        var res = await fetch('/api/routes/enable-ipsec', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ enable: enable })
+        });
+        var data = await res.json();
+        if (data.success) {
+          setRouteStatus(data.message, 'success');
+          refreshNetworkStatus();
+        } else {
+          setRouteStatus(data.message || '操作失败', 'error');
+        }
+      } catch (e) {
+        setRouteStatus('操作失败: ' + e.message, 'error');
+      }
+    }
+
+    // 创建新 IP 地址
+    async function addNewIp() {
+      var iface = document.getElementById('newIpInterface').value;
+      var addr = document.getElementById('newIpAddress').value.trim();
+      if (!iface) {
+        setRouteStatus('请选择网卡接口', 'error');
+        return;
+      }
+      if (!addr) {
+        setRouteStatus('请输入 IP 地址/掩码（如 192.168.50.106/24）', 'error');
+        return;
+      }
+
+      setRouteStatus('正在创建 IP: ' + addr + ' on ' + iface + ' ...', 'info');
+
+      try {
+        var res = await fetch('/api/routes/add-ip', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ interface: iface, address: addr })
+        });
+        var data = await res.json();
+
+        if (data.success) {
+          setRouteStatus('✅ IP 地址创建成功: ' + addr, 'success');
+          document.getElementById('newIpAddress').value = '';
+          refreshNetworkStatus();
+        } else {
+          setRouteStatus('❌ 创建失败: ' + (data.message || ''), 'error');
+        }
+      } catch (e) {
+        setRouteStatus('创建失败: ' + e.message, 'error');
+      }
+    }
+
+    // 验证路由
+    async function verifyRoute() {
+      const target = document.getElementById('verifyTarget').value.trim();
+      const source = document.getElementById('verifySource').value.trim();
+      const count = parseInt(document.getElementById('verifyCount').value) || 3;
+      
+      if (!target) {
+        setRouteStatus('请输入目标 IP', 'error');
+        return;
+      }
+      
+      setRouteStatus(`正在验证路由到 ${target}...`, 'info');
+      
+      const resultDiv = document.getElementById('routeVerifyResult');
+      const outputPre = document.getElementById('routeVerifyOutput');
+      resultDiv.style.display = 'block';
+      outputPre.textContent = '验证中，请稍候...';
+      
+      try {
+        const res = await fetch('/api/routes/verify', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            target: target,
+            source: source,
+            count: count
+          })
+        });
+        
+        const data = await res.json();
+        
+        outputPre.textContent = data.message || '验证完成';
+        
+        if (data.reachable) {
+          setRouteStatus('✅ 路由可达，网络连通', 'success');
+        } else {
+          setRouteStatus('❌ 路由不可达或网络不通', 'error');
+        }
+      } catch (e) {
+        setRouteStatus('验证失败: ' + e.message, 'error');
+        outputPre.textContent = '验证失败: ' + e.message;
+      }
+    }
+
+    // 设置路由状态消息
+    function setRouteStatus(msg, type) {
+      const el = document.getElementById('routeStatus');
+      el.textContent = msg;
+      el.style.display = 'block';
+      el.style.padding = '10px 14px';
+      el.style.borderRadius = '8px';
+      el.style.fontWeight = '600';
+      el.style.fontSize = '13px';
+
+      if (type === 'success') {
+        el.style.background = '#d1fae5';
+        el.style.color = '#065f46';
+      } else if (type === 'error') {
+        el.style.background = '#fee2e2';
+        el.style.color = '#991b1b';
+      } else {
+        el.style.background = '#fef3c7';
+        el.style.color = '#92400e';
+      }
+    }
+
+    // 页面加载时初始化
+    document.addEventListener('DOMContentLoaded', function() {
+      loadInterfaces();
+      refreshNetworkStatus();
+      updateSecurityConfig();
+      updateProtocolHint();
+      updateEncapHint();
+      toggleAuthMethod();
+      updateEapRoleUI();
+      checkMode().then(function() {
+        switchInterfaceType();
+      });
+    });
+  </script>
+</body>
+</html>

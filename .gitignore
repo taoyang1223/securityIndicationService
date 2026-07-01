@@ -1,0 +1,58 @@
+# 编译输出
+security-indicator
+security-indicator-*
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# 测试二进制文件
+*.test
+
+# 输出目录
+/bin/
+/build/
+/dist/
+/output/
+
+# Go 工作空间文件
+go.work
+
+# 依赖目录
+/vendor/
+
+# IDE 配置
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# 操作系统文件
+.DS_Store
+Thumbs.db
+
+# 日志文件
+*.log
+
+# 临时文件
+*.tmp
+*.bak
+*.orig
+
+# 部署包
+*.tar.gz
+*.zip
+security-indicator-deploy.tar.gz
+
+# 证书文件（敏感信息）
+*.key
+*.crt
+*.pem
+*.p12
+*.pfx
+
+# IPsec 配置文件（可能包含密钥）
+ipsec.conf
+ipsec.secrets

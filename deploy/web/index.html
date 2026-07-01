@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>Security Indication - 用户面安全指示服务</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Inter", "Segoe UI", "PingFang SC", sans-serif;
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+      color: #1e293b;
+    }
+    .page {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 24px 20px 48px;
+    }
+
+    /* Header */
+    .header {
+      background: rgba(255,255,255,0.12);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 20px;
+      padding: 24px;
+      color: #fff;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+    }
+    .header-top { display: flex; align-items: center; gap: 16px; }
+    .logo {
+      width: 60px; height: 60px; border-radius: 16px;
+      background: linear-gradient(135deg, #00d9ff, #7b61ff);
+      display: grid; place-items: center; font-size: 32px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+    }
+    .title { font-size: 26px; font-weight: 800; letter-spacing: -0.5px; }
+    .subtitle { color: rgba(255,255,255,0.85); margin-top: 4px; font-size: 14px; }
+    .stats {
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    .stat {
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 14px;
+      padding: 14px 16px;
+      text-align: center;
+    }
+    .stat-label { font-size: 12px; opacity: 0.8; text-transform: uppercase; letter-spacing: 0.5px; }
+    .stat-value { font-size: 24px; font-weight: 800; margin-top: 4px; }
+    .stat-value.level-high { color: #ff6b6b; }
+    .stat-value.level-medium { color: #feca57; }
+    .stat-value.level-low { color: #1dd1a1; }
+
+    /* Cards */
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 24px;
+      margin-top: 18px;
+      box-shadow: 0 16px 48px rgba(0,0,0,0.1);
+    }
+    .card-title {
+      display: flex; align-items: center; gap: 10px;
+      margin: 0 0 20px; font-size: 18px; font-weight: 700;
+    }
+    .card-title .icon { font-size: 22px; }
+
+    /* Security Indication Section */
+    .security-section {
+      background: linear-gradient(135deg, #f8f9ff 0%, #f0f4ff 100%);
+      border: 2px solid #e0e7ff;
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    .security-section h3 {
+      margin: 0 0 16px;
+      font-size: 15px;
+      color: #4338ca;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .security-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+    .security-item {
+      background: #fff;
+      border: 1px solid #c7d2fe;
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .security-item label {
+      display: block;
+      font-weight: 700;
+      color: #312e81;
+      margin-bottom: 10px;
+      font-size: 13px;
+    }
+    .security-item select {
+      width: 100%;
+      padding: 12px 14px;
+      border: 2px solid #c7d2fe;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      background: #fff;
+      color: #312e81;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .security-item select:focus {
+      outline: none;
+      border-color: #6366f1;
+      box-shadow: 0 0 0 3px rgba(99,102,241,0.15);
+    }
+    .security-item .hint {
+      margin-top: 10px;
+      font-size: 11px;
+      color: #6366f1;
+      line-height: 1.5;
+    }
+    .security-item .hint code {
+      background: #e0e7ff;
+      padding: 2px 5px;
+      border-radius: 3px;
+      font-family: monospace;
+    }
+
+    /* IP Configuration */
+    .ip-section {
+      background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+      border: 2px solid #bbf7d0;
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    .ip-section h3 {
+      margin: 0 0 16px;
+      font-size: 15px;
+      color: #166534;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .ip-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+    .ip-item {
+      background: #fff;
+      border: 1px solid #86efac;
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .ip-item label {
+      display: block;
+      font-weight: 700;
+      color: #166534;
+      margin-bottom: 10px;
+      font-size: 13px;
+    }
+    .ip-item select, .ip-item input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 2px solid #86efac;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      background: #fff;
+      transition: all 0.2s;
+    }
+    .ip-item select:focus, .ip-item input:focus {
+      outline: none;
+      border-color: #22c55e;
+      box-shadow: 0 0 0 3px rgba(34,197,94,0.15);
+    }
+    .ip-item .hint {
+      margin-top: 8px;
+      font-size: 11px;
+      color: #16a34a;
+    }
+
+    /* PSK Section */
+    .psk-section {
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+    .psk-section label {
+      display: block;
+      font-weight: 700;
+      color: #374151;
+      margin-bottom: 10px;
+      font-size: 13px;
+    }
+    .psk-section input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 2px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 14px;
+      transition: all 0.2s;
+    }
+    .psk-section input:focus {
+      outline: none;
+      border-color: #6366f1;
+      box-shadow: 0 0 0 3px rgba(99,102,241,0.1);
+    }
+    .psk-section .hint {
+      margin-top: 8px;
+      font-size: 11px;
+      color: #6b7280;
+    }
+
+    /* Buttons */
+    .actions { display: flex; gap: 12px; flex-wrap: wrap; }
+    button {
+      padding: 14px 24px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 14px;
+      transition: all 0.15s;
+      flex: 1;
+      min-width: 160px;
+    }
+    button:active { transform: scale(0.98); }
+    .btn-primary {
+      background: linear-gradient(135deg, #6366f1, #4f46e5);
+      color: #fff;
+      box-shadow: 0 8px 24px rgba(99,102,241,0.4);
+    }
+    .btn-success {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #fff;
+      box-shadow: 0 8px 24px rgba(16,185,129,0.4);
+    }
+
+    /* Status */
+    #status {
+      margin-top: 16px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 13px;
+      display: none;
+    }
+    #status.show { display: block; }
+    #status.success { background: #d1fae5; color: #065f46; }
+    #status.error { background: #fee2e2; color: #991b1b; }
+    #status.info { background: #e0e7ff; color: #3730a3; }
+
+    /* Output */
+    .output-section { margin-top: 16px; }
+    .output-section h4 {
+      margin: 0 0 8px;
+      font-size: 13px;
+      color: #6b7280;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    textarea {
+      width: 100%;
+      min-height: 100px;
+      padding: 12px;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      font-family: "JetBrains Mono", "Fira Code", monospace;
+      font-size: 12px;
+      background: #f9fafb;
+      resize: vertical;
+    }
+
+    /* Spec reference */
+    .spec-ref {
+      background: #fef3c7;
+      border: 1px solid #fcd34d;
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-top: 16px;
+      font-size: 12px;
+      color: #92400e;
+    }
+
+    @media (max-width: 640px) {
+      .header-top { flex-direction: column; align-items: flex-start; }
+      .stats { grid-template-columns: 1fr; }
+      .security-grid, .ip-grid { grid-template-columns: 1fr; }
+      .actions { flex-direction: column; }
+      button { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <!-- Header -->
+    <div class="header">
+      <div class="header-top">
+        <div class="logo">🛡️</div>
+        <div>
+          <div class="title">Security Indication</div>
+          <div class="subtitle">用户面安全指示服务 - 3GPP TS 29.244 Clause 8.2.219</div>
+        </div>
+      </div>
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-label">可用 UPF IP</div>
+          <div class="stat-value" id="statIps">-</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">安全级别</div>
+          <div class="stat-value" id="statLevel">-</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">协议规范</div>
+          <div class="stat-value" style="font-size:14px;">TS 29.244</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Form -->
+    <div class="card">
+      <div class="card-title">
+        <span class="icon">⚙️</span>
+        配置 N3/N9 安全保护
+      </div>
+
+      <!-- IP Configuration -->
+      <div class="ip-section">
+        <h3>📡 网元 IP 配置</h3>
+        <div class="ip-grid">
+          <div class="ip-item">
+            <label>🖥️ UPF IP 地址</label>
+            <select id="localIp"></select>
+            <div class="hint">选择 UPF 侧的 IP 地址（自动枚举本机 IP）</div>
+          </div>
+          <div class="ip-item">
+            <label>📶 gNB IP 地址</label>
+            <select id="remoteIp"></select>
+            <div class="hint">选择 gNB（基站）侧的 IP 地址（自动枚举本机 IP）</div>
+          </div>
+          <div class="ip-item">
+            <label>🔌 GTP-U 端口</label>
+            <input id="gtpuPort" value="2152" readonly style="background: #e5e7eb; cursor: not-allowed;">
+            <div class="hint">N3/N9 接口标准端口（固定值）</div>
+          </div>
+          <div class="ip-item">
+            <label>📊 端口说明</label>
+            <div style="padding: 12px; background: #f0fdf4; border-radius: 8px; font-size: 13px; color: #166534;">
+              <strong>UDP 2152</strong> - GTP-U 用户面数据端口<br>
+              <strong>UDP 2123</strong> - GTP-C 控制面端口（可选）
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Security Indication Section -->
+      <div class="security-section">
+        <h3>🔐 Security Indication 安全指示</h3>
+        <div class="security-grid">
+          <div class="security-item">
+            <label>Integrity Protection (完整性保护)</label>
+            <select id="integrity" onchange="updateSecurityLevel()">
+              <option value="required">01 - required (必需)</option>
+              <option value="preferred">10 - preferred (首选)</option>
+              <option value="not-needed">00 - not needed (不需要)</option>
+            </select>
+            <div class="hint">
+              <code>required</code>: 必须启用完整性保护<br>
+              <code>preferred</code>: 优先启用完整性保护<br>
+              <code>not-needed</code>: 可不启用完整性保护
+            </div>
+          </div>
+          <div class="security-item">
+            <label>Confidentiality Protection (机密性保护)</label>
+            <select id="confidentiality" onchange="updateSecurityLevel()">
+              <option value="required">01 - required (必需)</option>
+              <option value="preferred">10 - preferred (首选)</option>
+              <option value="not-needed">00 - not needed (不需要)</option>
+            </select>
+            <div class="hint">
+              <code>required</code>: 必须启用加密保护<br>
+              <code>preferred</code>: 优先启用加密保护<br>
+              <code>not-needed</code>: 可不启用加密保护
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PSK -->
+      <div class="psk-section">
+        <label>🔑 PSK 预共享密钥</label>
+        <div style="display: flex; gap: 8px; align-items: center;">
+          <input id="psk" type="password" placeholder="输入预共享密钥（用于 IPsec 认证）" style="flex: 1;">
+          <button type="button" onclick="generateRandomPSK()" style="padding: 10px 16px; background: linear-gradient(135deg, #8b5cf6, #6d28d9); color: #fff; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; white-space: nowrap;">
+            🎲 随机生成
+          </button>
+          <button type="button" onclick="togglePSKVisibility()" id="pskToggle" style="padding: 10px 12px; background: #f3f4f6; border: 1px solid #d1d5db; border-radius: 8px; cursor: pointer;">
+            👁️
+          </button>
+        </div>
+        <div class="hint">用于 IPsec IKEv2 认证，UPF 和 gNB 两端需配置相同密钥。点击「随机生成」可自动生成安全密钥。</div>
+      </div>
+
+      <!-- Hidden fields with defaults -->
+      <input type="hidden" id="n3Ip" value="">
+      <input type="hidden" id="n9Ip" value="">
+      <input type="hidden" id="connectionName" value="n3-security">
+      <input type="hidden" id="ike" value="aes256-sha256-modp2048">
+      <input type="hidden" id="esp" value="aes256-sha256">
+      <input type="hidden" id="outputDir" value="/etc/ipsec.d">
+
+      <!-- Actions -->
+      <div class="actions">
+        <button class="btn-success" onclick="applyConfig()" style="flex: 1;">🚀 应用配置并启用安全保护</button>
+      </div>
+
+      <div id="status"></div>
+
+      <!-- Spec Reference -->
+      <div class="spec-ref">
+        <strong>📖 协议依据:</strong> 3GPP TS 29.244 Clause 8.2.219 - Security Indication IE 用于 PFCP 会话建立/修改请求，
+        指示用户平面完整性保护和机密性保护的需求。选择安全指示后，系统将自动生成 IPsec 配置并应用。
+      </div>
+    </div>
+
+    <!-- 模拟 gNB 测试 -->
+    <div class="card" style="border: 2px solid #f59e0b;">
+      <div class="card-title" style="color: #d97706;">
+        <span class="icon">🧪</span>
+        模拟测试（验证 IPsec 安全配置）
+      </div>
+
+      <div style="background: #fef3c7; border-radius: 10px; padding: 14px; margin-bottom: 16px;">
+        <p style="margin: 0 0 8px; font-weight: 600; color: #92400e;">📝 测试说明：</p>
+        <ul style="margin: 0; padding-left: 20px; color: #92400e; font-size: 13px;">
+          <li>使用上方选择的 UPF IP 和 gNB IP 建立 IPsec 隧道</li>
+          <li>GTP-U 端口固定为 <strong>2152</strong></li>
+          <li>用于验证 IPsec 配置和安全指示功能是否正常</li>
+        </ul>
+      </div>
+
+      <div class="actions">
+        <button class="btn-primary" onclick="runSimulationTest()" style="background: linear-gradient(135deg, #f59e0b, #d97706);">
+          🚀 启动模拟测试
+        </button>
+        <button class="btn-ghost" onclick="checkIPsecStatus()">
+          📊 查看 IPsec 状态
+        </button>
+        <button class="btn-ghost" onclick="runPingTest()">
+          📡 Ping 测试
+        </button>
+      </div>
+
+      <div id="testStatus" style="margin-top: 12px; display: none;"></div>
+
+      <div class="output-section">
+        <h4>测试结果</h4>
+        <textarea id="testOutput" readonly style="min-height: 150px;" placeholder="点击「启动模拟测试」查看结果..."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Load interfaces on page load
+    async function loadInterfaces() {
+      try {
+        const res = await fetch('/api/interfaces');
+        const data = await res.json();
+        const upfSel = document.getElementById('localIp');
+        const gnbSel = document.getElementById('remoteIp');
+        upfSel.innerHTML = '';
+        gnbSel.innerHTML = '';
+        let ipCount = 0;
+        data.forEach(item => {
+          item.addresses.forEach(ip => {
+            // UPF IP 下拉框
+            const opt1 = document.createElement('option');
+            opt1.value = ip;
+            opt1.textContent = `${ip} (${item.name})`;
+            upfSel.appendChild(opt1);
+            // gNB IP 下拉框
+            const opt2 = document.createElement('option');
+            opt2.value = ip;
+            opt2.textContent = `${ip} (${item.name})`;
+            gnbSel.appendChild(opt2);
+            ipCount++;
+          });
+        });
+        // 如果有多个 IP，默认选择不同的 IP
+        if (gnbSel.options.length > 1) {
+          gnbSel.selectedIndex = 1;
+        }
+        document.getElementById('statIps').textContent = ipCount;
+        updateSecurityLevel();
+      } catch (e) {
+        setStatus('获取本机 IP 失败: ' + e, 'error');
+      }
+    }
+
+    // Update security level indicator
+    function updateSecurityLevel() {
+      const integrity = document.getElementById('integrity').value;
+      const confidentiality = document.getElementById('confidentiality').value;
+
+      let level = 'Low';
+      let levelClass = 'level-low';
+
+      if (integrity === 'required' && confidentiality === 'required') {
+        level = 'High';
+        levelClass = 'level-high';
+      } else if (integrity === 'preferred' || confidentiality === 'preferred' ||
+                 integrity === 'required' || confidentiality === 'required') {
+        level = 'Medium';
+        levelClass = 'level-medium';
+      }
+
+      const el = document.getElementById('statLevel');
+      el.textContent = level;
+      el.className = 'stat-value ' + levelClass;
+    }
+
+    // Build request payload
+    function getPayload(applyFlag) {
+      return {
+        localIp: document.getElementById('localIp').value,
+        remoteIp: document.getElementById('remoteIp').value,
+        n3Ip: document.getElementById('n3Ip').value,
+        n9Ip: document.getElementById('n9Ip').value,
+        integrity: document.getElementById('integrity').value,
+        confidentiality: document.getElementById('confidentiality').value,
+        psk: document.getElementById('psk').value,
+        connectionName: document.getElementById('connectionName').value,
+        ike: document.getElementById('ike').value,
+        esp: document.getElementById('esp').value,
+        outputDir: document.getElementById('outputDir').value,
+        apply: applyFlag
+      };
+    }
+
+    // 应用配置
+    async function applyConfig() {
+      const payload = getPayload(true);
+
+      if (!payload.remoteIp) {
+        setStatus('请选择 gNB IP 地址', 'error');
+        return;
+      }
+
+      if (payload.localIp === payload.remoteIp) {
+        setStatus('UPF IP 和 gNB IP 不能相同', 'error');
+        return;
+      }
+
+      if (!payload.psk) {
+        setStatus('请输入 PSK 预共享密钥', 'error');
+        return;
+      }
+
+      setStatus('正在应用配置...', 'info');
+
+      try {
+        const res = await fetch('/api/generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        if (!res.ok) {
+          const msg = await res.text();
+          throw new Error(msg);
+        }
+
+        const data = await res.json();
+
+        if (data.applied) {
+          let msg = `✅ 配置已写入: ${data.appliedConfPath}`;
+          if (data.reloadSucceeded) {
+            msg += '\n✅ IPsec 服务已重载';
+            if (data.connectionUp) {
+              msg += '\n🔒 安全连接已建立，UPF ↔ gNB 完整性保护和加密已启用！';
+            } else if (data.connectionStatus) {
+              msg += `\n⚠️ 连接状态: ${data.connectionStatus}`;
+              msg += '\n提示: 请确保对端 gNB 也配置了相同的 IPsec 参数';
+            }
+          } else if (data.reloadMessage) {
+            msg += `\n⚠️ 重载状态: ${data.reloadMessage}`;
+          }
+          setStatus(msg, data.connectionUp ? 'success' : 'info');
+        } else {
+          setStatus('配置生成成功，但未写入磁盘', 'info');
+        }
+      } catch (e) {
+        setStatus('应用失败: ' + e.message, 'error');
+      }
+    }
+
+    // Set status message
+    function setStatus(msg, type) {
+      const el = document.getElementById('status');
+      el.textContent = msg;
+      el.className = 'show ' + type;
+    }
+
+    // ==================== 模拟测试功能 ====================
+
+    // 运行模拟测试
+    async function runSimulationTest() {
+      const localIp = document.getElementById('localIp').value;
+      const remoteIp = document.getElementById('remoteIp').value;
+      const integrity = document.getElementById('integrity').value;
+      const confidentiality = document.getElementById('confidentiality').value;
+      const psk = document.getElementById('psk').value || 'TestKey123';
+
+      if (!localIp) {
+        setTestStatus('请先选择 UPF IP 地址', 'error');
+        return;
+      }
+      if (!remoteIp) {
+        setTestStatus('请先选择 gNB IP 地址', 'error');
+        return;
+      }
+      if (localIp === remoteIp) {
+        setTestStatus('UPF IP 和 gNB IP 不能相同', 'error');
+        return;
+      }
+
+      setTestStatus('正在启动模拟测试...', 'info');
+
+      try {
+        const res = await fetch('/api/test', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            localIp: localIp,
+            remoteIp: remoteIp,
+            integrity: integrity,
+            confidentiality: confidentiality,
+            psk: psk
+          })
+        });
+
+        const data = await res.json();
+
+        let output = '========== 模拟测试结果 ==========\n\n';
+        output += `状态: ${data.message}\n\n`;
+        output += `UPF IP: ${localIp}\n`;
+        output += `gNB IP: ${remoteIp}\n`;
+        output += `GTP-U 端口: 2152\n\n`;
+
+        if (data.ipsecStatus) {
+          output += '---------- IPsec 状态 ----------\n';
+          output += data.ipsecStatus + '\n';
+        }
+
+        if (data.testResult) {
+          output += '---------- Ping 测试 ----------\n';
+          output += data.testResult + '\n';
+        }
+
+        if (data.encrypted) {
+          output += '\n✅ 加密验证: 数据已通过 IPsec 隧道加密传输\n';
+        }
+
+        document.getElementById('testOutput').value = output;
+
+        if (data.success) {
+          setTestStatus(data.message, 'success');
+        } else {
+          setTestStatus(data.message, 'error');
+        }
+      } catch (e) {
+        setTestStatus('测试失败: ' + e.message, 'error');
+      }
+    }
+
+    // 查看 IPsec 状态
+    async function checkIPsecStatus() {
+      setTestStatus('正在获取 IPsec 状态...', 'info');
+
+      try {
+        const res = await fetch('/api/status');
+        const data = await res.json();
+
+        let output = '========== IPsec 状态 ==========\n\n';
+        if (data.available) {
+          output += data.status || '无活动连接';
+        } else {
+          output += '错误: ' + (data.error || '无法获取状态');
+        }
+
+        document.getElementById('testOutput').value = output;
+        setTestStatus('状态获取完成', 'success');
+      } catch (e) {
+        setTestStatus('获取状态失败: ' + e.message, 'error');
+      }
+    }
+
+    // Ping 测试
+    async function runPingTest() {
+      const localIp = document.getElementById('localIp').value;
+      const remoteIp = document.getElementById('remoteIp').value;
+
+      // 让用户选择 Ping 方向
+      const direction = prompt(
+        'Ping 测试方向:\n' +
+        '1 = UPF → gNB (' + localIp + ' → ' + remoteIp + ')\n' +
+        '2 = gNB → UPF (' + remoteIp + ' → ' + localIp + ')\n' +
+        '3 = 双向测试\n\n' +
+        '请输入 1、2 或 3:',
+        '3'
+      );
+      if (!direction) return;
+
+      setTestStatus('正在执行 Ping 测试...', 'info');
+
+      try {
+        let output = '';
+
+        if (direction === '1' || direction === '3') {
+          // UPF → gNB
+          const res1 = await fetch('/api/ping', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              source: localIp,
+              target: remoteIp,
+              count: 3
+            })
+          });
+          const data1 = await res1.json();
+          output += `========== UPF (${localIp}) → gNB (${remoteIp}) ==========\n`;
+          output += data1.result + '\n';
+        }
+
+        if (direction === '2' || direction === '3') {
+          // gNB → UPF
+          const res2 = await fetch('/api/ping', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              source: remoteIp,
+              target: localIp,
+              count: 3
+            })
+          });
+          const data2 = await res2.json();
+          output += `========== gNB (${remoteIp}) → UPF (${localIp}) ==========\n`;
+          output += data2.result + '\n';
+        }
+
+        document.getElementById('testOutput').value = output;
+        setTestStatus('Ping 测试完成', 'success');
+      } catch (e) {
+        setTestStatus('Ping 测试失败: ' + e.message, 'error');
+      }
+    }
+
+    // 设置测试状态
+    function setTestStatus(msg, type) {
+      const el = document.getElementById('testStatus');
+      el.textContent = msg;
+      el.style.display = 'block';
+      el.style.padding = '10px 14px';
+      el.style.borderRadius = '8px';
+      el.style.fontWeight = '600';
+      el.style.fontSize = '13px';
+
+      if (type === 'success') {
+        el.style.background = '#d1fae5';
+        el.style.color = '#065f46';
+      } else if (type === 'error') {
+        el.style.background = '#fee2e2';
+        el.style.color = '#991b1b';
+      } else {
+        el.style.background = '#fef3c7';
+        el.style.color = '#92400e';
+      }
+    }
+
+    // ==================== PSK 工具函数 ====================
+
+    // 生成随机 PSK
+    function generateRandomPSK() {
+      const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*';
+      const length = 24;
+      let psk = '';
+      for (let i = 0; i < length; i++) {
+        psk += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      document.getElementById('psk').value = psk;
+      // 生成后显示密钥
+      document.getElementById('psk').type = 'text';
+      document.getElementById('pskToggle').textContent = '🙈';
+      setStatus('✅ 已生成随机密钥，请复制保存并配置到 gNB 端', 'success');
+    }
+
+    // 切换 PSK 可见性
+    function togglePSKVisibility() {
+      const pskInput = document.getElementById('psk');
+      const toggle = document.getElementById('pskToggle');
+      if (pskInput.type === 'password') {
+        pskInput.type = 'text';
+        toggle.textContent = '🙈';
+      } else {
+        pskInput.type = 'password';
+        toggle.textContent = '👁️';
+      }
+    }
+
+    // Initialize
+    loadInterfaces();
+  </script>
+</body>
+</html>
+
